@@ -54,3 +54,20 @@ test('横幅只显示 error/warn 为主，不刷屏（第一条 + 可选展开�
   assert.match(seg, /var first = list\[0\]/, '默认只显示第一条')
   assert.match(seg, /expanded/, '其余靠展开')
 })
+
+test('status 探测必须限时（浏览器/桥接慢时不能把 /status 拖成 500）', () => {
+  const src = readFileSync(new URL('../index.js', import.meta.url), 'utf8')
+  const at = src.indexOf("sub === 'status'")
+  const seg = src.slice(at, at + 2500)
+  assert.match(seg, /statusProbeMs/, '必须有探测超时配置')
+  assert.match(seg, /safeProbe\(/, '探测必须走限时包装')
+  assert.match(seg, /withTimeout\(promise, statusProbeMs/, '必须用 withTimeout 限时')
+  assert.match(seg, /timedOut \? fallback/, '超时要有缓存兜底')
+  // 三个慢探测都要覆盖
+  for (const k of ["detectMeetingApp()", "currentMeetingCode(liveApp)", "listWindows()"]) {
+    const i = seg.indexOf(k)
+    assert.ok(i > 0, '缺少探测: ' + k)
+    const near = seg.slice(Math.max(0, i - 120), i + 160)
+    assert.match(near, /safeProbe/, k + ' 必须被 safeProbe 包裹')
+  }
+})

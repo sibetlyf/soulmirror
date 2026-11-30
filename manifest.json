@@ -1,11 +1,11 @@
 {
   "name": "soulmirror",
-  "version": "1.5.20",
+  "version": "1.5.21",
   "files": [
     {
       "path": "index.js",
-      "sha256": "a1b33936c597fce0ca2a90f0d5450f6107da0d05d412ece3d3b944dcd1a612f5",
-      "bytes": 482792
+      "sha256": "5da1e0b895f15aab0fecded34aa3b8944b1c4bbf850c43ed3097e25c1cfb011f",
+      "bytes": 483692
     },
     {
       "path": "lib/action-items.js",
@@ -534,7 +534,7 @@
     },
     {
       "path": "lib/version.js",
-      "sha256": "911051f5bac93148c0910b53728d74dd5249e4cbb1180f917d45fb2e6efe350e",
+      "sha256": "89ae1e090aa5778cd0563277c8d3046e0396e4da11f33927727d6261d0399577",
       "bytes": 3948
     },
     {
@@ -619,12 +619,12 @@
     },
     {
       "path": "manifest.json",
-      "sha256": "a4f6ce497216e6848e070bd85d8aeaeccfea63602db9abe3e7db9d6214c838b4",
+      "sha256": "3dcdc83f75de8b5ae9f31c7fb70413c9a1135ce2a5e6b33629838a19a336942e",
       "bytes": 19947
     },
     {
       "path": "package.json",
-      "sha256": "004cab8449125dcfc527cadbfcf9ec9f891a0d63e2ad43365b0701b11a014c29",
+      "sha256": "1dfd6a7aa36de02a419a9eff6c30af646efad7b1810f72620659b511a6ee805c",
       "bytes": 2241
     },
     {

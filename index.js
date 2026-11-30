@@ -1060,13 +1060,27 @@ export function apply(ctx, config, deps = {}) {
         const wantLight = /[?&]light=1/.test(String(req.url || ''))
         const probeFresh = desktopProbe.value && (nowMs - (desktopProbe.at || 0)) < (Number(cfg.desktopProbeMs) || 10000)
         const useCachedProbe = wantLight && probeFresh
+        // 每次探测都限时：这台机器上 mbridge / ui.ps1 实测要 5.5–15 秒才起来，
+        // 不设上限会把 /status 拖过宿主 45 秒预算（真实事故：HTTP 500 "timeout 45000ms"）。
+        const statusProbeMs = Math.max(500, Number(cfg.statusProbeMs) || 4000)
+        const cachedNow = desktopProbe.value || {}
+        const safeProbe = async (promise, fallback, label) => {
+          const r = await withTimeout(promise, statusProbeMs, label)
+          return r && r.timedOut ? fallback : r
+        }
         const liveApp = useCachedProbe
           ? desktopProbe.value.liveApp
-          : (cfg.enabled && !testMode ? await detectMeetingApp() : meetingApp(cfg.activeApp || ''))
+          : (cfg.enabled && !testMode
+            ? await safeProbe(detectMeetingApp(), cachedNow.liveApp || meetingApp(cfg.activeApp || ''), 'status: 识别会议软件超时，用缓存')
+            : meetingApp(cfg.activeApp || ''))
         const codeInfo = useCachedProbe
           ? desktopProbe.value.codeInfo
-          : (testMode ? { code: '', source: 'test' } : await currentMeetingCode(liveApp))
-        const statusWins = useCachedProbe ? desktopProbe.value.wins : await listWindows()
+          : (testMode
+            ? { code: '', source: 'test' }
+            : await safeProbe(currentMeetingCode(liveApp), cachedNow.codeInfo || { code: '', source: 'cache' }, 'status: 读取会议号超时，用缓存'))
+        const statusWins = useCachedProbe
+          ? desktopProbe.value.wins
+          : await safeProbe(listWindows(), cachedNow.wins || [], 'status: 列窗口超时，用缓存')
         // 挑标题用于展示：排除"标题就是进程名"或空标题的窗口（腾讯会议会留一个 wemeetapp 的后台窗）
         const procName = String(liveApp.proc || '').toLowerCase()
         const liveWin = pickMeetingWindows(statusWins, liveApp.title, liveApp.proc)
