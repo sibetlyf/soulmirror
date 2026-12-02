@@ -127,6 +127,7 @@ import { LivingWorld } from './lib/living.js'
 import { installAutoAnswer, pickRecommended } from './lib/auto-answer.js'
 import { UiMap, pixelToRatio, ratioToPixel, probeOffsets, validRatio, calibrationUsable } from './lib/uimap.js'
 import { isJoinUrl, isBareCode, extractJoinUrl, joinedAfterOpening } from './lib/join-url.js'
+import { cloudJoinVerdict } from './lib/cloudvideo.js'
 import { resolveApiKey, resolveDashScopeKey, keyInfo } from './lib/env.js'
 import { CalibrationRunner, buildCalibrationPrompt } from './lib/calibrate-agent.js'
 import { buildVisualJoinPrompt, visualJoined, visualVerdict } from './lib/visual-join.js'
@@ -4530,7 +4531,14 @@ export function apply(ctx, config, deps = {}) {
       for (let i = 0; i < 15; i++) {
         await new Promise((r) => setTimeout(r, 1000))
         const wins0 = await listWindows().catch(() => [])
-        if (joinedAfterOpening(wins0, urlApp)) { joinedByUsAt = Date.now(); return { ok: true, result: '已通过链接入会：' + rawUrl } }
+        if (joinedAfterOpening(wins0, urlApp)) {
+            joinedByUsAt = Date.now()
+            // 入会成功即开始采集：不等窗口识别（腾讯会议会中标题可能就是进程名，识别会漏）
+            if (cfg.enabled && !session.capturing) {
+              await session.startCapture('join-link').catch((e) => logger?.warn?.('[soulmirror] 链接入会后开始采集失败：' + e.message))
+            }
+            return { ok: true, result: '已通过链接入会：' + rawUrl + (session.capturing ? '\n已开始采集（环回+麦克风）' : '') }
+          }
       }
       return { ok: false, needsComputerUse: true, attemptCount: 1, result: '已打开链接但没检测到入会：' + rawUrl + '\n（可能需要在客户端里确认一下，或链接已过期）\n程序路径已试过 1 次：接下来请用 computer-use 看屏幕点一次' }
     }
@@ -4595,17 +4603,30 @@ export function apply(ctx, config, deps = {}) {
           steps.push('点击弹窗「加入会议」失败: ' + e.message)
         }
         await new Promise((r) => setTimeout(r, 2500))
-        const text = await dump(app.title, 220, opts).catch(() => '')
-        const errLine = text.split(/\r?\n/).find((l) => /会议已结束|会议不存在|HY\d{4,}/.test(l))
+        const text = await dump(app.title, 260, opts).catch(() => '')
+        const errLine = text.split(/\r?\n/).find((l) => /会议已结束|会议不存在|会议号格式错误|HY\d{4,}/.test(l))
         const err = errLine ? (errLine.split('\t')[2] || errLine) : ''
         const wins = await listWindows()
-        const joined = wins.some((w) => w.proc === app.proc && /ParticipantWnd|VideoCellWnd/.test(w.cls))
+        // 移动会议是自绘 Qt：入会弹窗不是顶层窗口，只能从主窗口控件树判断
+        // （实测：MainWindow.MeetJoinClass 挂在主窗口下，lineEditLeft 才是会议号输入框）。
+        // 旧代码只看 ParticipantWnd|VideoCellWnd，会中类是 MainWindow 时永远判"未确认"。
+        const verdict = cloudJoinVerdict({ dumpText: text, wins, app })
         if (err) {
           await click(app.title, 'Close', opts).catch(() => undefined)
-          return { ok: false, needsComputerUse: true, attemptCount: 1, result: steps.join('\n') + '\n移动会议返回：' + err + '\n程序路径已试过 1 次：接下来请用 computer-use 看屏幕点一次' }
+          return { ok: false, needsComputerUse: true, attemptCount: 1, result: steps.join('\n') + '\n移动会议返回：' + err + '\n程序路径已试过 1 次：接下来请用 computer-use 看着屏幕把会议号填进去再点加入' }
         }
-        if (joined) joinedByUsAt = Date.now()
-        return { ok: true, result: steps.join('\n') + '\n' + (joined ? '已进入会议' : '尚未确认进入会议，可用 meeting_status 复查') }
+        if (!verdict.joined) {
+          const why = verdict.reason === 'join-dialog-still-open'
+            ? '入会弹窗还开着（会议号可能不对，或点了没生效）'
+            : '没有拿到会中信号（标题/类名/控件树都没变）'
+          return { ok: false, needsComputerUse: true, attemptCount: 1, result: steps.join('\n') + '\n移动会议：' + why + '（' + verdict.reason + '）\n程序路径已试过 1 次：接下来请用 computer-use 看着屏幕点一次' }
+        }
+        joinedByUsAt = Date.now()
+        joinedByUsAt = Date.now()
+        if (cfg.enabled && !session.capturing) {
+          await session.startCapture('join-cloudvideo').catch((e) => logger?.warn?.('[soulmirror] 移动会议入会后开始采集失败：' + e.message))
+        }
+        return { ok: true, result: steps.join('\n') + '\n已进入移动会议（判据：' + verdict.reason + '）' + (session.capturing ? '\n已开始采集（环回+麦克风）' : '') }
       }
 
     // 腾讯会议首页是 Qt 自绘：「加入会议」按钮点不到名字，只能按客户区相对坐标点。
