@@ -54,6 +54,7 @@ import { SpeechDeduper, TranscriptDeduper, normalizeText } from './lib/dedupe.js
 import { saveMinutes as persistMinutesFile } from './lib/minutes-file.js'
 import { buildMinutesSystemPrompt, buildMinutesUserPrompt, minutesMeta, finalizeMinutes, localStamp, GLOSSARY_HEADING } from './lib/minutes-format.js'
 import { minutesToCsv, excelSummary } from './lib/minutes-excel.js'
+import { describePlainness, findVague } from './lib/minutes-plain.js'
 import { extractGlossary, mergeGlossary, buildGlossaryBlock, loadGlossary, saveGlossary, glossaryStats } from './lib/minutes-glossary.js'
 import { collectHistory, buildHistoryBlock, historyMeta } from './lib/minutes-history.js'
 import { loadSpeakerMap, saveSpeakerMap, loadPeople, rememberPeople, listSpeakers, applySpeakerMap, normalizeLabel, sanitizeName } from './lib/speaker-map.js'
@@ -2899,6 +2900,17 @@ export function apply(ctx, config, deps = {}) {
       const path = join(dir, 'minutes.csv')
       writeFileSync(path, csv, 'utf8')
       logger?.info?.('[soulmirror] Excel 副本已写：' + path + '（' + rows + ' 行 / ' + excelSummary(markdown) + '）')
+      // 人话感：不改写内容（怕改坏事实），只在套话多时点名，方便复查
+      try {
+        const plain = describePlainness(markdown)
+        const vague = findVague(markdown)
+        if (vague.total > 0 || vague.subjectless.length > 0) {
+          logger?.warn?.('[soulmirror] 纪要人话感偏低：' + plain + '；套话示例：' +
+            vague.hits.slice(0, 3).map((h) => h.phrase + '(L' + h.line + ')').join('、'))
+        } else {
+          logger?.info?.('[soulmirror] ' + plain)
+        }
+      } catch (e) { logger?.warn?.('[soulmirror] 人话感检查失败：' + e.message) }
       return path
     } catch (e) {
       logger?.warn?.('[soulmirror] Excel 副本导出异常（不影响纪要）：' + e.message)
