@@ -52,7 +52,9 @@ import { DemoController } from './lib/demo.js'
 import { MeetingBrain, createCompleter, makeCorrector } from './lib/brain.js'
 import { SpeechDeduper, TranscriptDeduper, normalizeText } from './lib/dedupe.js'
 import { saveMinutes as persistMinutesFile } from './lib/minutes-file.js'
-import { buildMinutesSystemPrompt, buildMinutesUserPrompt, minutesMeta, finalizeMinutes, localStamp } from './lib/minutes-format.js'
+import { buildMinutesSystemPrompt, buildMinutesUserPrompt, minutesMeta, finalizeMinutes, localStamp, GLOSSARY_HEADING } from './lib/minutes-format.js'
+import { minutesToCsv, excelSummary } from './lib/minutes-excel.js'
+import { extractGlossary, mergeGlossary, buildGlossaryBlock, loadGlossary, saveGlossary, glossaryStats } from './lib/minutes-glossary.js'
 import { collectHistory, buildHistoryBlock, historyMeta } from './lib/minutes-history.js'
 import { loadSpeakerMap, saveSpeakerMap, loadPeople, rememberPeople, listSpeakers, applySpeakerMap, normalizeLabel, sanitizeName } from './lib/speaker-map.js'
 import { buildSpace, DEFAULT_MODEL_ID } from './lib/voiceprint/space.js'
@@ -2880,6 +2882,45 @@ export function apply(ctx, config, deps = {}) {
     try { if (plannerTimer) { clearInterval(plannerTimer); plannerTimer = null } } catch { /* ignore */ }
   })
   const KB_INDEX_FILE = join(CONFIG_DIR, 'kb-index.json')
+  /**
+   * 名词口径库：跨会连续性。每份纪要的「附：名词口径」合并进来，下次生成前按转写召回。
+   */
+  const GLOSSARY_FILE = join(CONFIG_DIR, 'glossary.json')
+  let glossaryCache = null
+  function glossaryStore() {
+    if (glossaryCache) return glossaryCache
+    try { glossaryCache = loadGlossary(GLOSSARY_FILE) } catch { glossaryCache = { version: 1, terms: [] } }
+    return glossaryCache
+  }
+  /** 纪要同时导出 minutes.csv：跨团队用 Excel 编辑（UTF-8 BOM，Windows Excel 双击即开） */
+  function writeExcelCopy(dir, markdown) {
+    try {
+      const { csv, rows } = minutesToCsv(markdown)
+      const path = join(dir, 'minutes.csv')
+      writeFileSync(path, csv, 'utf8')
+      logger?.info?.('[soulmirror] Excel 副本已写：' + path + '（' + rows + ' 行 / ' + excelSummary(markdown) + '）')
+      return path
+    } catch (e) {
+      logger?.warn?.('[soulmirror] Excel 副本导出异常（不影响纪要）：' + e.message)
+      return ''
+    }
+  }
+
+  function rememberGlossary(markdown, transcript) {
+    try {
+      const entries = extractGlossary(markdown)
+      if (!entries.length) return { added: 0, total: glossaryStats(glossaryStore()).terms }
+      const next = mergeGlossary(glossaryStore(), entries)
+      glossaryCache = next
+      saveGlossary(GLOSSARY_FILE, next)
+      const st = glossaryStats(next)
+      logger?.info?.('[soulmirror] 名词口径 +' + entries.length + '（库内 ' + st.terms + ' 条）' + (transcript ? '' : ''))
+      return { added: entries.length, total: st.terms }
+    } catch (e) {
+      logger?.warn?.('[soulmirror] 名词口径保存失败：' + e.message)
+      return { added: 0, total: glossaryStats(glossaryStore()).terms, error: e.message }
+    }
+  }
   /** 词典仓：越用越准的专有名词（独立文件，便于手工编辑/备份） */
   const DICT_FILE = join(CONFIG_DIR, 'dictionary.json')
   let dictCache = null
@@ -6427,7 +6468,7 @@ export function apply(ctx, config, deps = {}) {
     if (completer) {
       try {
         const out = await completer([
-          { role: 'system', content: buildMinutesSystemPrompt() },
+          { role: 'system', content: buildMinutesSystemPrompt({ glossary: buildGlossaryBlock(glossaryStore(), speechLines(60).map((l) => l.text).join('\n')) }) },
           { role: 'user', content: buildMinutesUserPrompt({ transcript: text, meta: minutesMeta({ meta: { title: session.display, startedAt: session.startedAt }, cfg, dir: session.dir }) }) },
         ])
         if (out) { lastMinutesMd = out; return out }
@@ -6939,6 +6980,9 @@ export function apply(ctx, config, deps = {}) {
       if (!md) return { ok: false, error: '纪要生成失败（模型没返回内容）' }
       const saved = await persistMinutesFile(join(dir, 'minutes.md'), md)
       logger?.info?.('[soulmirror] 已从账本补出纪要：' + dir + '（' + texts.length + ' 句）')
+      // Excel 友好副本（跨团队直接编辑）＋ 名词口径入库（跨会连续性）
+      writeExcelCopy(dir, md)
+      rememberGlossary(md, texts.join('\n'))
 
       // 能写知识库就顺手写：失败不影响本地纪要
       let knowledge = ''
@@ -7490,7 +7534,7 @@ export function apply(ctx, config, deps = {}) {
         logger?.warn?.('[soulmirror] 词典读取失败：' + e.message)
       }
       const raw = await minutesCompleter([
-        { role: 'system', content: buildMinutesSystemPrompt({ history: historyBlock }) },
+        { role: 'system', content: buildMinutesSystemPrompt({ history: historyBlock, glossary: buildGlossaryBlock(glossaryStore(), transcript) }) },
         { role: 'user', content: buildMinutesUserPrompt({ transcript, meta: known, historyBlock, knowledgeBlock: kbBlock, dictionaryBlock: dictBlock }) },
       ], { dir: task.dir })
       task.assertActive()
@@ -7509,6 +7553,8 @@ export function apply(ctx, config, deps = {}) {
         logger?.warn?.('[soulmirror] 词典命中回写失败：' + e.message)
       }
       const saved = await persistMinutesFile(join(task.dir,'minutes.md'),md)
+      writeExcelCopy(task.dir, md)
+      rememberGlossary(md, offline.map((x) => x.text || '').join('\n'))
       task.assertActive()
       saveMeta(task.dir,{minutesAt:new Date().toISOString(),minutesSource:'dsh-session',minutesPath:saved.path})
       return {status:'done',result:'已保存',path:saved.path,source:'dsh-session',sentences:offline.length}
@@ -7554,6 +7600,8 @@ export function apply(ctx, config, deps = {}) {
     if (!md || !session.dir) return ''
     try {
       const r = await persistMinutesFile(join(session.dir, 'minutes.md'), md)
+      writeExcelCopy(session.dir, md)
+      rememberGlossary(md, session.transcript.map((l) => l.text || '').join('\n'))
       if (r.reason) logger?.info?.('[soulmirror] ' + r.reason)
       return r.path
     } catch { return '' }

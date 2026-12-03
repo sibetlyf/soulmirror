@@ -15,7 +15,7 @@ import {
  *      待讨论事项 / 待办事项 / 纪要人，且关键信息用表格（团队·产物·状态、模块·负责人·重点）。
  */
 
-test('结构固定：用户要求的项目讨论纪要六节都在提示里（含表格与待讨论/待办）', () => {
+test('结构固定：给大领导看的七节 + 名词口径附录都在提示里（含决策表与表格骨架）', () => {
   const p = buildMinutesSystemPrompt()
   for (const sec of MINUTES_SECTIONS) {
     assert.ok(p.includes('## ' + sec.heading), '缺少小节：' + sec.heading)
@@ -26,8 +26,13 @@ test('结构固定：用户要求的项目讨论纪要六节都在提示里（�
   // 两张表必须有合法分隔行
   assert.ok(p.includes('|---|---|---|'), '进展与现状表要有分隔行')
   assert.ok(p.includes('|---|---|---|---|'), '计划与分工表要有分隔行')
-  assert.match(p, /负责人只在转写里明确时写/, '负责人不能猜')
-  assert.match(p, /待讨论事项/, '要有待讨论事项')
+  assert.match(p, /负责人、时间只在转写里明确时写/, '负责人/时间不能猜')
+  assert.ok(p.includes('## 一、需要领导决策'), '第一件让领导看到的事应该是"要决策什么"')
+  assert.ok(p.includes('| 事项 | 建议方案 | 影响／不决策的后果 | 期限 |'), '决策表要有建议方案与影响')
+  assert.ok(p.includes('## 附：名词口径'), '要有名词口径附录（跨会连续性）')
+  assert.match(p, /≤900 字/, '要短：给领导的纪要 ≤900 字')
+  assert.match(p, /最多 3 条/, '每节最多 3 条')
+  assert.match(p, /待讨论与风险/, '要有待讨论与风险')
   assert.match(p, /纪要人[\s\S]*整理[:：]/, '要写谁整理的')
 })
 
@@ -73,16 +78,16 @@ test('用户消息带上已知会议信息，减少模型瞎填时间地点', ()
   assert.match(u, /说话人N.*不要写进纪要/, '要提醒模型标签只是分轨标记')
 })
 
-test('纪要人：模型没写就补真实作者与时间，已写就不覆盖（新标题六、旧数据四、都认）', () => {
+test('纪要人：模型没写就补真实作者与时间，已写就不覆盖（新标题七、旧数据四/六都认）', () => {
   const at = '2026-11-11 11:00'
   const missing = finalizeMinutes('# 会议纪要\n\n## 一、整体目标\n- 说了 A', { author: '李亚峰', at })
-  assert.match(missing, /## 六、纪要人/)
+  assert.match(missing, /## 七、纪要人/)
   assert.match(missing, /整理：李亚峰/)
   assert.match(missing, new RegExp('时间：' + at))
 
   // 旧模板（四、纪要人）会被规范化成六、
   const written = finalizeMinutes('# 会议纪要\n\n## 四、纪要人\n- 整理：小王\n- 时间：2026-11-11 12:00', { author: '李亚峰', at })
-  assert.match(written, /## 六、纪要人/, '旧标题要规范成新标题')
+  assert.match(written, /## 七、纪要人/, '旧标题要规范成新标题')
   assert.match(written, /整理：小王/, '模型已经写了就不覆盖')
   assert.doesNotMatch(written, /整理：李亚峰/)
 
@@ -213,8 +218,8 @@ test('会议时间/参会人：从 meta 自动补齐，认不出的写"未提及
 test('缺失的小节自动补"未提及"，但不能删掉已有内容', () => {
   const raw = '# Y 会议纪要\n\n## 一、整体目标\n只讨论了一件事。'
   const out = finalizeMinutes(raw, { author: '李亚峰', at: '2026-12-03 15:30' })
-  assert.match(out, /## 只讨论了一件事。|只讨论了一件事。/, '已有内容要保留')
-  for (const h of ['## 二、进展与现状', '## 三、后续计划与讨论重点', '## 四、待讨论事项', '## 五、待办事项', '## 六、纪要人']) {
+  assert.match(out, /只讨论了一件事。/, '已有内容要保留')
+  for (const h of ['## 一、需要领导决策', '## 三、进展与现状', '## 四、后续计划与分工', '## 五、待讨论与风险', '## 六、待办', '## 七、纪要人', '## 附：名词口径']) {
     assert.ok(out.includes(h), '缺节要补：' + h)
   }
 })
