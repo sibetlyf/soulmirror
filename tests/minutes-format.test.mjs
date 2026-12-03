@@ -15,27 +15,25 @@ import {
  *      待讨论事项 / 待办事项 / 纪要人，且关键信息用表格（团队·产物·状态、模块·负责人·重点）。
  */
 
-test('结构固定：给大领导看的七节 + 名词口径附录都在提示里（含决策表与表格骨架）', () => {
+test('结构固定：就是四项（可选再加一个摘要），表格骨架齐全', () => {
   const p = buildMinutesSystemPrompt()
-  for (const sec of MINUTES_SECTIONS) {
-    assert.ok(p.includes('## ' + sec.heading), '缺少小节：' + sec.heading)
+  // 四项：标题文字必须能对上（第二节允许改成"二、XX 场景进展"，提示词里给了说明）
+  for (const h of ['## 一、整体目标', '## 二、进展与现状', '## 三、后续计划与讨论重点', '## 四、待讨论事项']) {
+    assert.ok(p.includes(h), '缺少小节：' + h)
   }
-  // 头部两条基本信息
-  assert.match(p, /会议时间[:：]/, '要有会议时间')
-  assert.match(p, /参会人[:：]/, '要有参会人')
-  // 两张表必须有合法分隔行
-  assert.ok(p.includes('|---|---|---|'), '进展与现状表要有分隔行')
-  assert.ok(p.includes('|---|---|---|---|'), '计划与分工表要有分隔行')
+  assert.ok(p.includes('## 摘要（可选，≤200 字）'), '摘要必须是可选项')
+  // 不该再出现多余小节
+  for (const bad of ['## 五、', '## 六、', '## 七、', '需要领导决策']) {
+    assert.equal(p.includes(bad), false, '不该有额外小节：' + bad)
+  }
+  assert.match(p, /不要加"待办"/, '要明确禁止"待办"这类额外小节')
+  // 两张表的骨架
+  assert.ok(p.includes('| 团队 | 对应插件（产物） | 当前体验方式：后续计划／状态 |'), '进展表要有三列')
+  assert.ok(p.includes('| 模块 | 负责人 | 重点内容 | 进展／备注 |'), '计划表要有四列')
+  assert.ok(p.includes('|---|---|---|'), '表格要有分隔行')
   assert.match(p, /负责人、时间只在转写里明确时写/, '负责人/时间不能猜')
-  assert.ok(p.includes('## 一、需要领导决策'), '第一件让领导看到的事应该是"要决策什么"')
-  assert.ok(p.includes('| 事项 | 建议方案 | 影响／不决策的后果 | 期限 |'), '决策表要有建议方案与影响')
-  assert.ok(p.includes('## 附：名词口径'), '要有名词口径附录（跨会连续性）')
-  assert.match(p, /≤900 字/, '要短：给领导的纪要 ≤900 字')
-  assert.match(p, /最多 3 条/, '每节最多 3 条')
-  assert.match(p, /待讨论与风险/, '要有待讨论与风险')
-  assert.match(p, /纪要人[\s\S]*整理[:：]/, '要写谁整理的')
+  assert.match(p, /≤900 字/, '要短')
 })
-
 test('语言：明确要求简体中文，英文只允许专有名词', () => {
   const p = buildMinutesSystemPrompt()
   assert.match(p, /简体中文/)
@@ -78,21 +76,14 @@ test('用户消息带上已知会议信息，减少模型瞎填时间地点', ()
   assert.match(u, /说话人N.*不要写进纪要/, '要提醒模型标签只是分轨标记')
 })
 
-test('纪要人：模型没写就补真实作者与时间，已写就不覆盖（新标题七、旧数据四/六都认）', () => {
+test('整理行：模型没写就补，已写就不覆盖（不再单独占一节）', () => {
   const at = '2026-11-11 11:00'
-  const missing = finalizeMinutes('# 会议纪要\n\n## 一、整体目标\n- 说了 A', { author: '李亚峰', at })
-  assert.match(missing, /## 七、纪要人/)
-  assert.match(missing, /整理：李亚峰/)
-  assert.match(missing, new RegExp('时间：' + at))
+  const missing = finalizeMinutes('# 会议纪要\n\n## 一、整体目标\n说了 A', { author: '李亚峰', at })
+  assert.match(missing, /- 整理：李亚峰 · 2026-11-11 11:00/, '要补整理人与时间')
+  assert.equal(/##\s*[七八]、纪要人/.test(missing), false, '不应该再有"纪要人"小节')
 
-  // 旧模板（四、纪要人）会被规范化成六、
-  const written = finalizeMinutes('# 会议纪要\n\n## 四、纪要人\n- 整理：小王\n- 时间：2026-11-11 12:00', { author: '李亚峰', at })
-  assert.match(written, /## 七、纪要人/, '旧标题要规范成新标题')
-  assert.match(written, /整理：小王/, '模型已经写了就不覆盖')
-  assert.doesNotMatch(written, /整理：李亚峰/)
-
-  const empty = finalizeMinutes('# 会议纪要\n\n## 四、纪要人\n- 整理：\n- 时间：', { author: '李亚峰', at })
-  assert.match(empty, /整理：李亚峰/, '占位符要补上')
+  const written = finalizeMinutes('# 会议纪要\n\n- 整理：小王', { author: '李亚峰', at })
+  assert.match(written, /- 整理：小王/, '模型已经写了就不覆盖')
 })
 
 test('会议信息只写确定的事实：没有作者时标自动整理，时间用本机时区', () => {
@@ -126,16 +117,20 @@ test('三条生成路径都指向同一份格式（不再各写一套提示词�
   }
 })
 
-test('开头必须有 ≤300 字摘要，且模型没给时用正文句子抽（不编造）', () => {
-  const src = '# 会议纪要\n\n## 一、会议基本信息\n- 时间：2026-11-13 09:25\n\n## 三、会议内容\n### 1、围绕主题说了什么，问题是什么\n- 决定把生图改成效果优先；张三周五前给对比数据\n- 李四负责补一版日志\n'
-  const out = finalizeMinutes(src, { author: '李亚峰', at: '2026-11-13 09:40' })
-  assert.match(out, /## 摘要/, '缺摘要时必须补')
-  const brief = (/## 摘要\n([\s\S]*?)\n## /.exec(out) || [, ''])[1].trim()
-  assert.ok(brief.length > 0, '摘要不能为空')
-  assert.ok(brief.length <= SUMMARY_MAX_CHARS, '摘要必须 ≤300 字，实际 ' + brief.length)
-  assert.ok(out.indexOf('## 摘要') < out.indexOf('## 一、'), '摘要必须排在基本信息之前')
-})
+test('摘要可选：没写就不补（避免把表头塞进摘要），写了就压到 200 字', () => {
+  const noSummary = finalizeMinutes('# 会议纪要\n\n## 一、整体目标\n决定把生图改成效果优先。', { author: '李亚峰', at: '2026-11-13 09:40' })
+  // 自动抽取的摘要会把表头/分隔行塞进去，比没有更糟 —— 所以宁可不补
+  assert.equal(/## 摘要/.test(noSummary), false, '没写摘要就不要自动补')
 
+  const withSummary = finalizeMinutes('# 会议纪要\n\n## 摘要\n定了三件事：效果优先、周五给数据、下周复测。\n\n## 一、整体目标\n目标。', { author: '李亚峰', at: '2026-11-13 09:40' })
+  const brief = (/## 摘要\n([\s\S]*?)\n\n## /.exec(withSummary) || [, ''])[1].trim()
+  assert.ok(brief.length > 0 && brief.length <= SUMMARY_MAX_CHARS, '摘要要保留且 ≤200 字，实际 ' + brief.length)
+  assert.ok(withSummary.indexOf('## 摘要') < withSummary.indexOf('## 一、'), '摘要要排在正文之前')
+
+  const longSummary = '# 会议纪要\n\n## 摘要\n' + '很长的摘要内容。'.repeat(40) + '\n\n## 一、整体目标\n目标。'
+  const cut = finalizeMinutes(longSummary, { author: '李亚峰', at: '2026-11-13 09:40' })
+  assert.match(cut, /\u2026/, '超长摘要要截断')
+})
 test('混进正文的思考/英文推理段会被剥掉（真实事故回归）', () => {
   const dirty = [
     'This is a second (continuation) meeting transcript, quite garbled. Need to produce Chinese Markdown minutes with decisions.',
@@ -153,7 +148,8 @@ test('混进正文的思考/英文推理段会被剥掉（真实事故回归）'
   const out = finalizeMinutes(dirty, { author: '李亚峰', at: '2026-11-13 09:40' })
   assert.equal(/garbled|Let me parse/i.test(out), false, '英文推理段必须被剥掉')
   assert.match(out, /决定把生图改成效果优先/, '正文不能被误删')
-  assert.match(out, /## 摘要/, '剥完后仍要有摘要')
+  // 摘要现在是可选项，不要求自动补；只要求剥思考后正文标题仍在
+  assert.match(out, /##\s*[一二三四]、/, '正文小节要保留')
 })
 
 test('纪要提示词：带上知识库参考与词典，且明确"只用于理解、不照抄成结论"', () => {
@@ -219,7 +215,7 @@ test('缺失的小节自动补"未提及"，但不能删掉已有内容', () => 
   const raw = '# Y 会议纪要\n\n## 一、整体目标\n只讨论了一件事。'
   const out = finalizeMinutes(raw, { author: '李亚峰', at: '2026-12-03 15:30' })
   assert.match(out, /只讨论了一件事。/, '已有内容要保留')
-  for (const h of ['## 一、需要领导决策', '## 三、进展与现状', '## 四、后续计划与分工', '## 五、待讨论与风险', '## 六、待办', '## 七、纪要人', '## 附：名词口径']) {
+  for (const h of ['## 一、整体目标', '## 二、进展与现状', '## 三、后续计划与讨论重点', '## 四、待讨论事项']) {
     assert.ok(out.includes(h), '缺节要补：' + h)
   }
 })
