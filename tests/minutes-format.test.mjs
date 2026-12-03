@@ -31,14 +31,14 @@ test('结构固定：就是四项（可选再加一个摘要），表格骨架�
   assert.ok(p.includes('| 团队 | 对应插件（产物） | 当前体验方式：后续计划／状态 |'), '进展表要有三列')
   assert.ok(p.includes('| 模块 | 负责人 | 重点内容 | 进展／备注 |'), '计划表要有四列')
   assert.ok(p.includes('|---|---|---|'), '表格要有分隔行')
-  assert.match(p, /负责人、时间只在转写里明确时写/, '负责人/时间不能猜')
-  assert.match(p, /≤900 字/, '要短')
+  assert.ok(p.includes('负责人只写转写里明确的姓名'), '负责人/时间不能猜')
+  assert.ok(p.includes('≤1200 字'), '要有长度上限（表格不计）')
 })
 test('语言：明确要求简体中文，英文只允许专有名词', () => {
   const p = buildMinutesSystemPrompt()
   assert.match(p, /简体中文/)
-  assert.match(p, /禁止整句英文|整句英文/)
-  assert.match(p, /产品名|专有名词/, '要说明什么情况下可以保留英文')
+  assert.ok(p.includes('英文句子先翻成中文再写'), '英文要先翻成中文')
+  assert.match(p, /产品名/, '要说明什么情况下可以保留英文')
 })
 
 test('不许出现说话人标签（提示要写，后处理也要真删）', () => {
