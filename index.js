@@ -7116,7 +7116,6 @@ export function apply(ctx, config, deps = {}) {
               throw new Error('非流式文件识别失败：' + explainOfflineError(e.message))
             }
           }
-        lines = (r.sentences || []).filter((x) => x.text)
       } catch (e) {
         throw new Error('非流式文件识别失败：' + explainOfflineError(e.message))
       }

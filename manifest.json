@@ -1,11 +1,11 @@
 {
   "name": "soulmirror",
-  "version": "1.5.22",
+  "version": "1.5.23",
   "files": [
     {
       "path": "index.js",
-      "sha256": "3b6d5d4777fb65cdcd39c47f3cf1c78822990a9ad694ac41882763265224de22",
-      "bytes": 485325
+      "sha256": "6019646ffc702e143718ffb70e9acc2ae1990d38c4bfeee81c55f0f5f2ee968a",
+      "bytes": 485267
     },
     {
       "path": "lib/action-items.js",
@@ -334,8 +334,8 @@
     },
     {
       "path": "lib/offline-chunked.js",
-      "sha256": "9f4a87de001a5c20ba175af760a92766d64096557a0ce077b623c80bf544bcf6",
-      "bytes": 4082
+      "sha256": "b3397f0504c33c04d9928bb42c8ab9bd86515063d99d74b33236739994bc7cdf",
+      "bytes": 4439
     },
     {
       "path": "lib/persona-backfill.js",
@@ -539,7 +539,7 @@
     },
     {
       "path": "lib/version.js",
-      "sha256": "e0dd5a5b4d8e60b57a0d2ce2d1d5e23b5d8afaccc40e02ad94a4c0b6e1d725b5",
+      "sha256": "b5c8e4c9e1f694e5bc5e0fadec20ab8a017e3b26eb2c4b436dc68605a9fb33f6",
       "bytes": 3948
     },
     {
@@ -624,12 +624,12 @@
     },
     {
       "path": "manifest.json",
-      "sha256": "aa5cc384978f549cc11cd1c0e1b7fcaf79cfa3d5f0e46c1cf137bc7bdeee3cc8",
-      "bytes": 19947
+      "sha256": "2cc15b7e1ab02485df6312674ee03730ff4b9c2967fd80309db18342b87d70d4",
+      "bytes": 20099
     },
     {
       "path": "package.json",
-      "sha256": "cefc00c1873d6abf27518910dc1b5a828c67175991fadbfaf35e334707bf13c1",
+      "sha256": "66c456e211fa921f5e2418bae58f3d937eac5f318ff6ff2eed0f3d1a1d032639",
       "bytes": 2241
     },
     {
