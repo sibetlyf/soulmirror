@@ -194,7 +194,7 @@ test('新的项目讨论纪要：表格分隔行必须保留（真实回归：�
     '## 二、进展与现状', '| 团队 | 对应插件 | 后续计划 |', '|---|---|---|', '| Moma 团队 | @cmjt/dsh-ppt-workflow | 选 ppt 工作流 |',
   ].join('\n')
   const out = finalizeMinutes(raw, { author: '李亚峰', at: '2026-12-03 15:30' })
-  assert.ok(out.includes('|---|---|---|'), '表格分隔行被剥掉了，表格会渲染成纯文本')
+  assert.match(out, /\| --- \| --- \| --- \|/, '表头后必须有分隔行，否则表格渲染成纯文本')
   assert.match(out, /\| Moma 团队 \| @cmjt\/dsh-ppt-workflow \|/, '表格数据行要原样保留')
 })
 
@@ -262,7 +262,7 @@ test('真实重跑：自检独白要剥掉，"最后一份纪要"优先，头部
   assert.match(out, /- 会议时间：2026年12月3日/, '会议时间要保留')
   assert.match(out, /- 参会人：李亚峰、靖宇、胡倩/, '参会人要保留')
   // 4) 表格必须完整（含分隔行）
-  assert.ok(out.includes('|---|---|---|'), '表格分隔行要保留')
+  assert.match(out, /\| --- \| --- \| --- \|/, '表格分隔行要保留（规范化后是用 --- 分隔）')
   assert.match(out, /\| 主持人所在团队 \| presentation（36 套模板） \| 已集成测试环境 \|/
   , '表格数据行要保留')
 })
@@ -273,4 +273,31 @@ test('小节顺序要拉回来：模型先写"四、待讨论"也要排到最后
   const order = (out.match(/^## .*/gm) || [])
   assert.deepEqual(order, ['## 一、整体目标', '## 二、进展与现状', '## 三、后续计划与讨论重点', '## 四、待讨论事项'],
     '顺序必须是 一→二→三→四，实际：' + order.join(' | '))
+})
+
+test('表格必须能被渲染：标题后空行、表头后分隔行、列数一致', () => {
+  // 真实输出：表格紧贴小节标题、且没有分隔行
+  const messy = [
+    '# X 会议纪要',
+    '## 二、进展与现状',
+    '| 团队 | 插件 | 状态 |',
+    '| A 团队 | pkg | 已集成 |',
+    '## 三、后续计划与讨论重点',
+    '| 模块 | 负责人 | 重点 | 备注 |',
+    '| 主控 | 李旭川 | 方案 | 1）a；2）b |',
+  ].join('\n')
+  const out = finalizeMinutes(messy, { author: '李亚峰', at: '2026-12-03 17:00' })
+  const lines = out.split('\n')
+  let tables = 0
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\|/.test(lines[i])) continue
+    if (i > 0 && /^\|/.test(lines[i - 1])) continue      // 表格中间的行
+    tables += 1
+    assert.equal(lines[i - 1].trim(), '', '表格前面必须有空行（第 ' + (i + 1) + ' 行）')
+    assert.match(lines[i + 1] || '', /^\|[\s:|-]+\|$/, '表头后必须有分隔行（第 ' + (i + 2) + ' 行）')
+    const cols = (lines[i].replace(/^\|/, '').replace(/\|$/, '').split('|')).length
+    const sepCols = (lines[i + 1].replace(/^\|/, '').replace(/\|$/, '').split('|')).length
+    assert.equal(sepCols, cols, '分隔行列数必须与表头一致')
+  }
+  assert.equal(tables, 2, '两张表都要被规范化，实际 ' + tables)
 })
