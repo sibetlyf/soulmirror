@@ -1,6 +1,6 @@
 {
   "name": "soulmirror",
-  "version": "1.5.28",
+  "version": "1.5.29",
   "files": [
     {
       "path": "index.js",
@@ -299,8 +299,8 @@
     },
     {
       "path": "lib/minutes-format.js",
-      "sha256": "bcc941a61b5a418ef6bedc6b69234deedef4493b8cf8a321582b10a546eeaf9e",
-      "bytes": 20043
+      "sha256": "20d7736f678d6ccc7fe2dcc59196ff54f8b36ba9e4caa1829f24c9fb4306129e",
+      "bytes": 21187
     },
     {
       "path": "lib/minutes-glossary.js",
@@ -554,7 +554,7 @@
     },
     {
       "path": "lib/version.js",
-      "sha256": "5bf4bb01d083c0d2cb0a026b288b3b2b500b3372877a734eae2250abf841a1aa",
+      "sha256": "ec0d55739016bbde8dcc383007e852daf42ae8ae31a726cf8b0ded52596c30b2",
       "bytes": 3948
     },
     {
@@ -639,12 +639,12 @@
     },
     {
       "path": "manifest.json",
-      "sha256": "b4cfe6800dba60d802592b98bbe814c5ee4aac87f2338ba30b320b78c866f722",
-      "bytes": 20412
+      "sha256": "599bbff35debe4924c4c260dd0c38fcfb12e51a53221f8a4fdc039f4d80969f7",
+      "bytes": 20568
     },
     {
       "path": "package.json",
-      "sha256": "4b647c422f178e54450b44307f3816cad54d81267e048ed6e29429fe3c404026",
+      "sha256": "9a089bb0aa19b5de72cd673937c05b58acca05f0855f88f0e04f25ab66bcf5e2",
       "bytes": 2241
     },
     {
