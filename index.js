@@ -7496,7 +7496,7 @@ export function apply(ctx, config, deps = {}) {
       task.assertActive()
       if (!raw || !String(raw).trim()) throw new Error('DSH 会话模型返回空纪要')
       // 后处理：剥掉"说话人1："这类标签，补上"四、纪要人"的真实作者与时间
-      const md = finalizeMinutes(raw, { author: known.author, at: known.endedAt || localStamp('') })
+      const md = finalizeMinutes(raw, { author: known.author, at: known.endedAt || localStamp(''), meta: known })
       if (!md.trim()) throw new Error('纪要清洗后为空，未保存')
       // 越用越准：把本次转写里真正出现的词条命中 +1（只影响排序，不新增词条）
       try {
@@ -8376,7 +8376,7 @@ ctx.effect?.(() => () => clearInterval(meetingWatchdog), "soulmirror: meeting wa
             { role: 'system', content: buildMinutesSystemPrompt() },
             { role: 'user', content: buildMinutesUserPrompt({ transcript: text, meta: minutesMeta({ meta: { title: session.display, startedAt: session.startedAt }, cfg, dir: session.dir }) }) },
           ])
-          if (out && out.trim()) out = finalizeMinutes(out, { author: cfg.userName || 'SoulMirror（自动整理）', at: localStamp('') })
+          if (out && out.trim()) out = finalizeMinutes(out, { author: cfg.userName || 'SoulMirror（自动整理）', at: localStamp(''), meta: minutesMeta({ meta: {}, cfg, dir: '' }) })
         } catch (e) { out = '' }
       }
       if (!out) {
