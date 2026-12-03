@@ -219,3 +219,50 @@ test('缺失的小节自动补"未提及"，但不能删掉已有内容', () => 
     assert.ok(out.includes(h), '缺节要补：' + h)
   }
 })
+
+test('真实重跑：自检独白要剥掉，"最后一份纪要"优先，头部信息不能丢', () => {
+  // 样本来自 2026-12-03 那场 49 分钟会议的真实输出（模型把思考写进了正文）
+  const dirty = [
+    'Hmm "主持人所在团队（转写称 Nov 团队）" — is that OK? It is factual. Fine.',
+    'Note: 需注意 36 套模板 was said by host for their team. Yes.',
+    '',
+    '# 会议纪要',
+    '',
+    '- 会议时间：2026年12月3日',
+    '- 参会人：李亚峰、靖宇、胡倩',
+    '',
+    '## 一、整体目标',
+    '以 PPT 场景为切入点，把助手打磨成统一体验。',
+    '',
+    'Word count non-table: 摘要 ~130 + 目标 ~100 = ~450. Good.',
+    'One check: 待讨论 5 items conflicts? Rule 8: max 5 条. Fine.',
+    'Also avoid "会议纪要" duplicated. Should I note 结束时间? Just date.',
+    'Names: 靖宇 variants 静宇/建宇. Using 靖宇 is reasonable.',
+    'Should I mention 冯老师 as 领导? Yes in 目标 I say 领导. Fine.',
+    'Output only the minutes.# PPT 场景与知识库、记忆分工讨论会会议纪要',
+    '',
+    '## 二、进展与现状',
+    '| 团队 | 对应插件 | 当前体验方式：后续计划／状态 |',
+    '|---|---|---|',
+    '| 主持人所在团队 | presentation（36 套模板） | 已集成测试环境 |',
+    '',
+    '## 四、待讨论事项',
+    '1. 知识库、记忆、个性化三者重叠，需调研后定。',
+  ].join('\n')
+
+  const out = finalizeMinutes(dirty, { author: '李亚峰', at: '2026-12-03 16:30' })
+
+  // 1) 自检式独白必须剥掉
+  for (const bad of ['Hmm', 'Note:', 'Word count', 'One check', 'Also avoid', 'Names:', 'Should I', 'Output only']) {
+    assert.equal(out.includes(bad), false, '思考残留未剥：' + bad)
+  }
+  // 2) 只保留一份纪要（一个 H1）
+  assert.equal((out.match(/^#\s+/gm) || []).length, 1, '不能出现两份纪要')
+  // 3) 头部信息（会议时间/参会人）不能因为"取最后一块"而丢失
+  assert.match(out, /- 会议时间：2026年12月3日/, '会议时间要保留')
+  assert.match(out, /- 参会人：李亚峰、靖宇、胡倩/, '参会人要保留')
+  // 4) 表格必须完整（含分隔行）
+  assert.ok(out.includes('|---|---|---|'), '表格分隔行要保留')
+  assert.match(out, /\| 主持人所在团队 \| presentation（36 套模板） \| 已集成测试环境 \|/
+  , '表格数据行要保留')
+})
