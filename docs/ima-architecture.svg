@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1020" viewBox="0 0 1400 1020" font-family="'Microsoft YaHei','PingFang SC',Arial,sans-serif">
+  <defs>
+    <marker id="a1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#6b7280"/></marker>
+  </defs>
+  <rect width="1400" height="1020" fill="#ffffff"/>
+  <text x="34" y="40" font-size="22" font-weight="700" fill="#111">IMA 知识助手架构（参考 WeKnora v0.9 与腾讯 IMA 形态）</text>
+  <text x="34" y="64" font-size="12.5" fill="#4b5563">一个知识底层，三种用法：RAG 查资料 · Agent 做任务 · Wiki 整理；右侧标出「我们已有 / 部分 / 未实现」</text>
+
+  <!-- 图例 -->
+  <g font-size="11.5">
+    <rect x="34" y="76" width="15" height="15" rx="3" fill="#dcfce7" stroke="#16a34a"/><text x="56" y="88" fill="#14532d">我们已实现</text>
+    <rect x="176" y="76" width="15" height="15" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="198" y="88" fill="#78350f">部分实现</text>
+    <rect x="300" y="76" width="15" height="15" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/><text x="322" y="88" fill="#374151">未实现（参考实现）</text>
+    <text x="520" y="88" fill="#6b7280">参考：Tencent/WeKnora README（RAG+Agent+Wiki 共享一个知识库）· IMA OpenAPI（/openapi/wiki/v1、/openapi/note/v1）</text>
+  </g>
+
+  <!-- ① 触点 -->
+  <text x="34" y="118" font-size="13" font-weight="700" fill="#4b7bec">① 触点（用户从哪里进来）</text>
+  <g>
+    <rect x="34" y="128" width="150" height="42" rx="6" fill="#eef4ff" stroke="#4b7bec"/><text x="48" y="154" font-size="11.5" fill="#123">IMA 客户端 / 微信</text>
+    <rect x="192" y="128" width="150" height="42" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="206" y="154" font-size="11.5" fill="#14532d">✔ DSH 会话 / 工具</text>
+    <rect x="350" y="128" width="150" height="42" rx="6" fill="#eef4ff" stroke="#4b7bec"/><text x="364" y="154" font-size="11.5" fill="#123">IM：企微/飞书/Slack</text>
+    <rect x="508" y="128" width="150" height="42" rx="6" fill="#eef4ff" stroke="#4b7bec"/><text x="522" y="154" font-size="11.5" fill="#123">网站 Widget / MCP</text>
+    <rect x="666" y="128" width="150" height="42" rx="6" fill="#eef4ff" stroke="#4b7bec"/><text x="680" y="154" font-size="11.5" fill="#123">CLI / 桌面端</text>
+  </g>
+
+  <!-- ② 采集 -->
+  <text x="34" y="200" font-size="13" font-weight="700" fill="#0f766e">② 采集</text>
+  <g>
+    <rect x="34" y="210" width="196" height="60" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="46" y="230" font-size="11.5" fill="#064e3b">IMA 知识库同步</text>
+    <text x="46" y="247" font-size="10" fill="#0f766e">wiki/v1 列库拉文档</text>
+    <text x="46" y="262" font-size="10" fill="#0f766e">note/v1 取笔记；clientid+apikey</text>
+    <rect x="240" y="210" width="196" height="60" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="252" y="230" font-size="11.5" fill="#064e3b">飞书 / 语雀 / Notion</text>
+    <text x="252" y="247" font-size="10" fill="#0f766e">知识库/云盘；保留目录结构</text>
+    <rect x="446" y="210" width="196" height="60" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="458" y="230" font-size="11.5" fill="#14532d">✔ 会议音频 / 转写</text>
+    <text x="458" y="247" font-size="10" fill="#166534">双路混音 + 实时转写 + 离线分段</text>
+    <rect x="652" y="210" width="196" height="60" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="664" y="230" font-size="11.5" fill="#374151">✘ 网页剪藏 / 聊天收藏</text>
+    <text x="664" y="247" font-size="10" fill="#6b7280">把微信文章、网页、对话框收进收件箱</text>
+  </g>
+
+  <!-- ③ 解析 -->
+  <text x="34" y="302" font-size="13" font-weight="700" fill="#b45309">③ 解析（文档 → 可检索结构）</text>
+  <rect x="34" y="312" width="814" height="86" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="5 4"/>
+  <g font-size="11.5" fill="#374151">
+    <text x="48" y="334">✘ 文档解析：PDF / Word / Excel / 图片 / XMind；Office 在进程内解析（WeKnora 用 anydoc）</text>
+    <text x="48" y="354">✘ 版面与表格还原 · 图片 OCR · 页级截图 · 原文定位（引用要能点回原页）</text>
+    <text x="48" y="374">✘ 分块：父子块 + 可编辑 + 版本/回滚（WeKnora 的 chunk 可编辑、可比对、可回滚）</text>
+    <text x="48" y="392" fill="#6b7280">我们现状：只对音频做 ASR；文档类输入为 0 行代码。这是 IMA 形态的第一道门槛。</text>
+  </g>
+
+  <!-- ④ 知识与记忆 -->
+  <text x="34" y="432" font-size="13" font-weight="700" fill="#27ae60">④ 知识与记忆（一个库，三类用法共享）</text>
+  <rect x="34" y="442" width="814" height="150" rx="8" fill="#eafaf1" stroke="#27ae60"/>
+  <g>
+    <rect x="48" y="456" width="196" height="60" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="60" y="476" font-size="11.5" fill="#374151">✘ 文档库（分块 + 版本）</text>
+    <text x="60" y="494" font-size="10" fill="#6b7280">我们现在是 kb-index 全文索引</text>
+    <rect x="252" y="456" width="196" height="60" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="264" y="476" font-size="11.5" fill="#374151">✘ Wiki + 知识图谱</text>
+    <text x="264" y="494" font-size="10" fill="#6b7280">Agent 从原文自治生成互链页面</text>
+    <rect x="456" y="456" width="196" height="60" rx="6" fill="#fef3c7" stroke="#d97706"/>
+    <text x="468" y="476" font-size="11.5" fill="#78350f">◐ 术语 / 口径</text>
+    <text x="468" y="494" font-size="10" fill="#92400e">dictionary + glossary 两套未合并</text>
+    <rect x="660" y="456" width="176" height="60" rx="6" fill="#fef3c7" stroke="#d97706"/>
+    <text x="672" y="476" font-size="11.5" fill="#78350f">◐ 长期记忆</text>
+    <text x="672" y="494" font-size="10" fill="#92400e">只存不检索（memory.json）</text>
+
+    <rect x="48" y="524" width="196" height="56" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="60" y="544" font-size="11.5" fill="#14532d">✔ 纪要库</text>
+    <text x="60" y="562" font-size="10" fill="#166534">29 篇 / 935KB 索引，可召回</text>
+    <rect x="252" y="524" width="196" height="56" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="264" y="544" font-size="11.5" fill="#14532d">✔ 事件日志（L0）</text>
+    <text x="264" y="562" font-size="10" fill="#166534">append-only，可重建投影</text>
+    <rect x="456" y="524" width="196" height="56" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="468" y="544" font-size="11.5" fill="#374151">✘ 图片库 + 以图搜图</text>
+    <text x="468" y="562" font-size="10" fill="#6b7280">WeKnora v0.9 已有</text>
+    <rect x="660" y="524" width="176" height="56" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="672" y="544" font-size="11.5" fill="#374151">✘ 空间 / RBAC</text>
+    <text x="672" y="562" font-size="10" fill="#6b7280">四级角色 + 审计日志</text>
+  </g>
+
+  <!-- ⑤ 能力 -->
+  <text x="34" y="624" font-size="13" font-weight="700" fill="#8e44ad">⑤ 三种用法（共用上面的库）</text>
+  <g>
+    <rect x="34" y="634" width="196" height="96" rx="7" fill="#f3e8ff" stroke="#8e44ad"/>
+    <text x="46" y="654" font-size="12" font-weight="700" fill="#3b0a5c">RAG 查资料</text>
+    <text x="46" y="673" font-size="10" fill="#5b3a72">混合检索（向量+关键词）+ rerank</text>
+    <text x="46" y="689" font-size="10" fill="#5b3a72">答案必须带原文引用与页码</text>
+    <text x="46" y="705" font-size="10" fill="#5b3a72">◐ 我们只有关键词一路</text>
+    <text x="46" y="721" font-size="10" fill="#5b3a72">✔ 纪要写作已用上（29 篇召回）</text>
+
+    <rect x="240" y="634" width="196" height="96" rx="7" fill="#f3e8ff" stroke="#8e44ad"/>
+    <text x="252" y="654" font-size="12" font-weight="700" fill="#3b0a5c">Agent 做任务</text>
+    <text x="252" y="673" font-size="10" fill="#5b3a72">技能从 ClawHub/SkillHub/Git/ZIP 装</text>
+    <text x="252" y="689" font-size="10" fill="#5b3a72">会话级沙箱（Docker/E2B/Cube）</text>
+    <text x="252" y="705" font-size="10" fill="#5b3a72">MCP 工具 + 本机浏览器</text>
+    <text x="252" y="721" font-size="10" fill="#78350f">✘ 我们：无技能安装/沙箱/技能自建</text>
+
+    <rect x="446" y="634" width="196" height="96" rx="7" fill="#f3e8ff" stroke="#8e44ad"/>
+    <text x="458" y="654" font-size="12" font-weight="700" fill="#3b0a5c">Wiki 整理</text>
+    <text x="458" y="673" font-size="10" fill="#5b3a72">Agent 从原文生成结构化页面</text>
+    <text x="458" y="689" font-size="10" fill="#5b3a72">页面互链 + 可视化知识图谱</text>
+    <text x="458" y="705" font-size="10" fill="#5b3a72">版本历史与回滚</text>
+    <text x="458" y="721" font-size="10" fill="#78350f">✘ 我们：无 Wiki、无图谱</text>
+
+    <rect x="652" y="634" width="196" height="96" rx="7" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="664" y="654" font-size="12" font-weight="700" fill="#14532d">我们已有的一张牌</text>
+    <text x="664" y="673" font-size="10" fill="#166534">会议 → 纪要（四项/人话感/CSV）</text>
+    <text x="664" y="689" font-size="10" fill="#166534">术语与口径注入、跨会连续</text>
+    <text x="664" y="705" font-size="10" fill="#166534">知识库写入 dsh-knowledge</text>
+    <text x="664" y="721" font-size="10" fill="#166534">这是 IMA 的「输入源 + 产出」之一</text>
+  </g>
+
+  <!-- ⑥ 产出 -->
+  <text x="34" y="766" font-size="13" font-weight="700" fill="#16a085">⑥ 产出</text>
+  <g>
+    <rect x="34" y="776" width="196" height="52" rx="6" fill="#e8f6f3" stroke="#16a085"/><text x="46" y="798" font-size="11.5" fill="#053">✔ 纪要 / 待办 / 决策</text><text x="46" y="814" font-size="10" fill="#053">md + csv</text>
+    <rect x="240" y="776" width="196" height="52" rx="6" fill="#e8f6f3" stroke="#16a085"/><text x="252" y="798" font-size="11.5" fill="#053">问答 / 写作 / 汇报</text><text x="252" y="814" font-size="10" fill="#053">✘ 未接</text>
+    <rect x="446" y="776" width="196" height="52" rx="6" fill="#e8f6f3" stroke="#16a085"/><text x="458" y="798" font-size="11.5" fill="#053">PPT / 图表</text><text x="458" y="814" font-size="10" fill="#053">✘ 无生成链路</text>
+    <rect x="652" y="776" width="196" height="52" rx="6" fill="#e8f6f3" stroke="#16a085"/><text x="664" y="798" font-size="11.5" fill="#053">技能 / 自动化任务</text><text x="664" y="814" font-size="10" fill="#053">✘ 未实现</text>
+  </g>
+
+  <!-- 左列箭头 -->
+  <g stroke="#6b7280" stroke-width="1.3" fill="none" marker-end="url(#a1)">
+    <path d="M110,170 L110,210"/><path d="M266,170 L266,210"/><path d="M424,170 L424,210"/><path d="M582,170 L582,210"/><path d="M740,170 L740,210"/>
+    <path d="M440,270 L440,312"/><path d="M440,398 L440,442"/><path d="M440,592 L440,634"/><path d="M440,730 L440,776"/>
+  </g>
+
+  <!-- ⑦ 治理 -->
+  <text x="884" y="118" font-size="13" font-weight="700" fill="#c0392b">⑦ 治理与运维（WeKnora 做得比我们全）</text>
+  <rect x="884" y="128" width="482" height="700" rx="9" fill="#fdecea" stroke="#c0392b"/>
+  <g font-size="11.5" fill="#5a1410">
+    <text x="900" y="152" font-weight="700">多空间 RBAC</text>
+    <text x="916" y="170">四级角色 Owner/Admin/Contributor/Viewer</text>
+    <text x="916" y="187">资源归属到空间；每空间审计日志</text>
+    <text x="916" y="204" fill="#9ca3af">我们：✘ 无（只有单机 config）</text>
+
+    <text x="900" y="232" font-weight="700">数据源与格式</text>
+    <text x="916" y="250">飞书/语雀/Notion/Confluence/GitLab/RSS + 腾讯 IMA</text>
+    <text x="916" y="267">PDF/Word/图片/Excel/XMind；保留目录结构</text>
+    <text x="916" y="284" fill="#9ca3af">我们：◐ 只有会议音频；文档 0</text>
+
+    <text x="900" y="312" font-weight="700">检索与解析运维</text>
+    <text x="916" y="330">解析追踪时间线（Span 树）、可中止/重解析</text>
+    <text x="916" y="347">分块可编辑/比对/回滚；向量库可换（Milvus/PG/ES…）</text>
+    <text x="916" y="364" fill="#9ca3af">我们：◐ 有 p50/p95 延迟，无解析追踪</text>
+
+    <text x="900" y="392" font-weight="700">模型</text>
+    <text x="916" y="410">内置 31 家厂商、模型目录自动生成</text>
+    <text x="916" y="427" fill="#9ca3af">我们：跟随 DSH 会话模型（够用，但不便切换）</text>
+
+    <text x="900" y="455" font-weight="700">可观测</text>
+    <text x="916" y="473">Langfuse 追踪 Agent 步骤、Token、任务流水线</text>
+    <text x="916" y="490" fill="#9ca3af">我们：✘ 无（只有本地日志）</text>
+
+    <text x="900" y="518" font-weight="700">记忆</text>
+    <text x="916" y="536">跨会话长期记忆：只存用户确认过的信息/偏好/事实</text>
+    <text x="916" y="553" fill="#9ca3af">我们：◐ 存了但不检索、无确认流程</text>
+
+    <text x="900" y="581" font-weight="700">部署</text>
+    <text x="916" y="599">数据留在自己环境；模型/向量库/存储可替换</text>
+    <text x="916" y="616" fill="#9ca3af">我们：✔ 全本地（这点已经对齐）</text>
+
+    <text x="900" y="646" font-weight="700">IMA 特有的两个接口面</text>
+    <text x="916" y="664">wiki/v1：列知识库、拉文档</text>
+    <text x="916" y="681">note/v1：笔记正文（与 wiki 分命名空间）</text>
+    <text x="916" y="698">统一信封 {code,msg,data}；非 0 必须报给用户</text>
+    <text x="916" y="715" fill="#9ca3af">我们：✘ 未接；但可作为第一个「外部知识源」练手</text>
+
+    <text x="900" y="748" font-weight="700">给我们最重要的三条</text>
+    <text x="916" y="766">1）引用要能点回原页（原文定位）</text>
+    <text x="916" y="783">2）分块可编辑 + 版本回滚，别让人「改了没痕」</text>
+    <text x="916" y="800">3）Wiki 是「整理」不是「再写一遍」：图谱+互链</text>
+  </g>
+
+  <!-- 底部：与我们方案的映射 -->
+  <rect x="34" y="852" width="1332" height="140" rx="9" fill="#f9fafb" stroke="#9ca3af"/>
+  <text x="50" y="876" font-size="12.5" font-weight="700" fill="#111">与我们已有方案的映射（IMA 视角）</text>
+  <g font-size="11.5" fill="#374151">
+    <text x="50" y="900">✔ 直接复用：会议采集与转写 · 纪要生成（四项/人话感/CSV）· 纪要库检索 · 事件日志与历史回滚 · 本地部署 · 术语/热词基础</text>
+    <text x="50" y="922">◐ 需要改造：记忆（存→检索+确认）· 术语（两套并一套）· 召回（文本单路→混合+rerank）· 风格包（内置→可学）· 可观测（加 trace）</text>
+    <text x="50" y="944">✘ 必须新建：文档解析与分块 · Wiki 与图谱 · 空间 RBAC 与审计 · 技能安装/自建/沙箱 · IMA/飞书等数据源连接器 · 图片库与以图搜图</text>
+    <text x="50" y="968" fill="#9ca3af">建议：先用 IMA 连接器（只读同步 wiki+note）打通「外部知识源 → 解析 → 检索 → 纪要引用」这一条最小闭环，再谈 Wiki 与 Agent 沙箱。</text>
+  </g>
+  <text x="34" y="1006" font-size="11" fill="#6b7280">数据来源：Tencent/WeKnora README_CN v0.9.x（RAG/Agent/Wiki 三用法 + 数据源/权限/可观测）· internal/datasource/connector/ima（wiki/v1、note/v1、{code,msg,data} 信封）</text>
+</svg>
