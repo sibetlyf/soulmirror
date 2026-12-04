@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" font-family="'Microsoft YaHei','PingFang SC',Arial,sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#5b6472"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#c0392b"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="900" fill="#ffffff"/>
+  <text x="40" y="46" font-size="24" font-weight="700" fill="#111">统一知识中枢（Knowledge Hub）架构</text>
+  <text x="40" y="72" font-size="14" fill="#5b6472">知识库 · 记忆 · 术语 · 人格/风格 · 技能 —— 一个条目模型，四个注入包；事件可追、派生可重建</text>
+
+  <!-- 输入源 -->
+  <text x="40" y="108" font-size="14" font-weight="700" fill="#4b7bec">输入源</text>
+  <g fill="#eef4ff" stroke="#4b7bec">
+    <rect x="40"  y="118" width="150" height="46" rx="8"/>
+    <rect x="200" y="118" width="150" height="46" rx="8"/>
+    <rect x="360" y="118" width="150" height="46" rx="8"/>
+    <rect x="520" y="118" width="150" height="46" rx="8"/>
+  </g>
+  <g font-size="13" fill="#123">
+    <text x="70"  y="146">会议音频 / 转写</text>
+    <text x="228" y="146">DSH 会话轨迹</text>
+    <text x="392" y="146">文件导入</text>
+    <text x="548" y="146">UI 操作 / 偏好</text>
+  </g>
+
+  <!-- L0 -->
+  <rect x="40" y="206" width="630" height="58" rx="8" fill="#f6f7fb" stroke="#8a94a6"/>
+  <text x="56" y="228" font-size="13" font-weight="700" fill="#3c4552">L0 事件层（append-only，不可改）</text>
+  <text x="56" y="248" font-size="12" fill="#111">journal.jsonl · events.jsonl · events.log</text>
+  <text x="56" y="262" font-size="11" fill="#5b6472">原始事实层：只追加；索引、术语图、技能全部由它重建</text>
+
+  <!-- L1 -->
+  <text x="40" y="304" font-size="14" font-weight="700" fill="#27ae60">L1 条目层（唯一来源）</text>
+  <rect x="40" y="314" width="630" height="196" rx="10" fill="#eafaf1" stroke="#27ae60"/>
+  <rect x="58" y="332" width="290" height="66" rx="8" fill="#ffffff" stroke="#27ae60"/>
+  <text x="74" y="355" font-size="13" font-weight="700" fill="#0b3">entries 表</text>
+  <text x="74" y="375" font-size="12" fill="#234">fact · preference · term · skill</text>
+  <text x="74" y="391" font-size="12" fill="#234">episode · person · artifact（+FTS5/版本/审计）</text>
+
+  <rect x="360" y="332" width="292" height="66" rx="8" fill="#ffffff" stroke="#27ae60"/>
+  <text x="376" y="355" font-size="13" font-weight="700" fill="#0b3">术语图</text>
+  <text x="376" y="375" font-size="12" fill="#234">同义词 / 项目别名 / 上下位</text>
+  <text x="376" y="391" font-size="12" fill="#234">（RSI、Moma Harness、YouMind…）</text>
+
+  <rect x="58" y="410" width="290" height="86" rx="8" fill="#ffffff" stroke="#27ae60"/>
+  <text x="74" y="433" font-size="13" font-weight="700" fill="#0b3">技能注册表</text>
+  <text x="74" y="453" font-size="12" fill="#234">SKILL.md 目录 + 校验状态</text>
+  <text x="74" y="471" font-size="12" fill="#234">来源：会话里重复成功的流程</text>
+  <text x="74" y="489" font-size="12" fill="#5b6472">（候选 → 校验 → 确认 → 挂载）</text>
+
+  <rect x="360" y="410" width="292" height="86" rx="8" fill="#ffffff" stroke="#27ae60"/>
+  <text x="376" y="433" font-size="13" font-weight="700" fill="#0b3">个性化缓存</text>
+  <text x="376" y="453" font-size="12" fill="#234">key = (user, project, app)</text>
+  <text x="376" y="471" font-size="12" fill="#234">风格包 / 音色 / 热词 / UI 偏好</text>
+  <text x="376" y="489" font-size="12" fill="#5b6472">带 TTL、来源与失效条件</text>
+
+  <!-- L2 -->
+  <text x="40" y="548" font-size="14" font-weight="700" fill="#f39c12">L2 召回层（打分 + 预算）</text>
+  <rect x="40" y="558" width="630" height="86" rx="10" fill="#fff7e6" stroke="#f39c12"/>
+  <text x="60" y="582" font-size="13" fill="#7a4b00">混合检索：FTS5/BM25 + 术语图扩展 + 最近使用加权</text>
+  <text x="60" y="602" font-size="13" fill="#7a4b00">score = 0.5*相关度 + 0.2*置信度 + 0.2*时效 + 0.1*同项目</text>
+  <text x="60" y="624" font-size="12" fill="#7a4b00">预算：静态 2400 / 动态 1600 / 转写 2000 字；超预算按 score 截断并记账</text>
+
+  <!-- L3 -->
+  <text x="40" y="684" font-size="14" font-weight="700" fill="#8e44ad">L3 注入层（四个包）</text>
+  <g fill="#f3e8ff" stroke="#8e44ad">
+    <rect x="40"  y="694" width="150" height="58" rx="8"/>
+    <rect x="200" y="694" width="150" height="58" rx="8"/>
+    <rect x="360" y="694" width="150" height="58" rx="8"/>
+    <rect x="520" y="694" width="150" height="58" rx="8"/>
+  </g>
+  <g font-size="13" fill="#3b0a5c">
+    <text x="72"  y="718">纪要写作包</text>
+    <text x="230" y="718">润色/术语包</text>
+    <text x="386" y="718">工作台卡片包</text>
+    <text x="550" y="718">技能提示包</text>
+  </g>
+  <g font-size="11" fill="#5b3a72">
+    <text x="60"  y="738">术语+历史+偏好</text>
+    <text x="220" y="738">热词+风格+上下文</text>
+    <text x="380" y="738">今日/待办/提醒</text>
+    <text x="544" y="738">动作边界+示例</text>
+  </g>
+
+  <!-- 消费方 -->
+  <text x="40" y="792" font-size="14" font-weight="700" fill="#16a085">消费方</text>
+  <g fill="#e8f6f3" stroke="#16a085">
+    <rect x="40"  y="802" width="160" height="46" rx="8"/>
+    <rect x="208" y="802" width="160" height="46" rx="8"/>
+    <rect x="376" y="802" width="160" height="46" rx="8"/>
+    <rect x="544" y="802" width="160" height="46" rx="8"/>
+  </g>
+  <g font-size="12" fill="#053">
+    <text x="56"  y="830">会议纪要 + CSV</text>
+    <text x="224" y="830">语音输入 / 润色</text>
+    <text x="396" y="830">办公工作台</text>
+    <text x="560" y="830">技能运行时 / 知识库</text>
+  </g>
+
+  <!-- 治理 -->
+  <text x="720" y="108" font-size="14" font-weight="700" fill="#c0392b">治理横切（所有层共享）</text>
+  <rect x="720" y="118" width="520" height="730" rx="12" fill="#fdecea" stroke="#c0392b"/>
+  <g font-size="13" fill="#5a1410">
+    <text x="744" y="150" font-weight="700">① 写入分级</text>
+    <text x="768" y="172">事实（会上说的）→ 可自动写</text>
+    <text x="768" y="192">偏好 / 技能 → 必须确认后生效</text>
+
+    <text x="744" y="228" font-weight="700">② 作用域与权限</text>
+    <text x="768" y="250">user / project / team 三级隔离</text>
+    <text x="768" y="270">团队共享只走显式标注的条目</text>
+
+    <text x="744" y="306" font-weight="700">③ 敏感度与脱敏</text>
+    <text x="768" y="328">normal / private / secret</text>
+    <text x="768" y="348">secret 默认不落盘、不注入</text>
+
+    <text x="744" y="384" font-weight="700">④ 衰减与固化</text>
+    <text x="768" y="406">salience 随使用升、随时间降</text>
+    <text x="768" y="426">episode → fact/preference 需证据数达标</text>
+
+    <text x="744" y="462" font-weight="700">⑤ 冲突与版本</text>
+    <text x="768" y="484">最新且证据更强者胜，保留 diff</text>
+    <text x="768" y="504">被替代的条目标 superseded，不再注入</text>
+
+    <text x="744" y="540" font-weight="700">⑥ 可解释 trace</text>
+    <text x="768" y="562">每次注入记录：命中 id / 来源 / 字数</text>
+    <text x="768" y="582">/status 可查最近一次注入包</text>
+
+    <text x="744" y="618" font-weight="700">⑦ 审计与导出</text>
+    <text x="768" y="640">谁在何时改了哪条（人 / 模型 / 脚本）</text>
+    <text x="768" y="660">可导出 JSON / Markdown，可回滚</text>
+
+    <text x="744" y="696" font-weight="700">⑧ 技能固化（吸收 dsh-skill-creator）</text>
+    <text x="768" y="718">重复成功流程 → 候选 → skill_validate</text>
+    <text x="768" y="738">→ 人工确认 → 挂载 provider（rank 300）</text>
+    <text x="768" y="758">→ 使用计数 / 失败样本 → 改进描述</text>
+
+    <text x="744" y="794" font-weight="700">⑨ 后端适配</text>
+    <text x="768" y="816">中枢是唯一来源；dsh-knowledge 只做镜像</text>
+    <text x="768" y="836">SQLite 不可用时回退 JSON+内存倒排</text>
+  </g>
+
+  <!-- 主链箭头 -->
+  <g stroke="#5b6472" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M115,164 L115,206"/>
+    <path d="M275,164 L275,206"/>
+    <path d="M435,164 L435,216"/>
+    <path d="M595,164 L595,200 L660,200 L660,332"/>
+    <path d="M355,266 L355,314"/>
+    <path d="M355,510 L355,558"/>
+    <path d="M355,644 L355,694"/>
+    <path d="M120,752 L120,802"/>
+    <path d="M288,752 L288,802"/>
+    <path d="M456,752 L456,802"/>
+    <path d="M624,752 L624,802"/>
+  </g>
+  <!-- 治理虚线 -->
+  <g stroke="#c0392b" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#arrowDash)">
+    <path d="M720,300 L672,300"/>
+    <path d="M720,600 L672,600"/>
+  </g>
+  <text x="690" y="292" font-size="11" fill="#c0392b" text-anchor="end">约束写入/召回</text>
+</svg>
