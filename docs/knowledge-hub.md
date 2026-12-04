@@ -168,71 +168,99 @@ L3 注入层：纪要写作包 / 润色包 / 工作台卡片包 / 技能提示�
 
 ## 11. 架构图
 
-- 图文件：[`knowledge-hub.svg`](./knowledge-hub.svg)（可直接打开/嵌文档）
-- Mermaid 版（便于在支持 Mermaid 的界面渲染）：
+- **当前版本（v2，含解析/蒸馏与三个闭环）**：[`knowledge-hub-v2.svg`](./knowledge-hub-v2.svg) · [`knowledge-hub-v2.png`](./knowledge-hub-v2.png)
+- 简版（v1，只有主链）：[`knowledge-hub.svg`](./knowledge-hub.svg)
+- Mermaid 版见本节末尾。
+
+### 11.1 从"用户上传的 PPT"到"他喜欢的风格与技能"
+
+这是 v2 新增的主线，走四步（对应图中 ②③ 与右侧闭环 C）：
+
+| 步骤 | 做什么 | 落成什么条目 |
+|---|---|---|
+| ① 解析 | 母版/占位符、字体字号、配色主题、版式栅格、图片比例、动画转场；文本/表格/图表 OCR | `artifact`（原件 + 结构树 + 页级截图） |
+| ② 风格指纹 | 从 `artifact` 抽配色（主/辅/强调）、字体族与字号阶梯、留白、版式偏好、图文比例 | `preference`（`kind=style-fingerprint`） |
+| ③ 聚类成风格包 | 同一项目/团队的多份指纹聚类，冲突项按"使用频率 + 最近确认"取 | `preference`（`kind=style-pack`，版本化） |
+| ④ 生成时注入 | 先取风格包，再取同类历史页做 few-shot；用户手改的 diff 回灌指纹 | 更新 ②③ 的条目 |
+
+**判据（避免瞎猜）**：单份 PPT 只产生候选指纹；同一特征在 ≥2 份稿子里重复出现才升为 active 风格包；用户手改（diff）权重最高。
+
+### 11.2 技能自主创建与自主进化
+
+| 环节 | 触发 / 规则 |
+|---|---|
+| 创建触发 | 同一目标流程成功 ≥3 次；或用户反复手改同一类产出；或显式"把这件事做成技能" |
+| 候选内容 | goal、步骤序列、用到的工具、输入输出格式、边界与失败处理 |
+| 校验 | frontmatter、kebab-case、正文非空（对齐 `dsh-skill-creator` 的 `skill_validate`） |
+| 发布 | **必须人工确认**；挂载为运行期 provider（rank 300），立即可被 `skill` 列出 |
+| 进化触发 | 使用遥测：失败率上升、用户手改比例上升、耗时异常；或新场景触发描述不匹配 |
+| 改进提案 | 改步骤 / 补边界 / 改 description 提高触发率；同类改动合并成一次提案 |
+| 灰度与回滚 | 新旧版本同一任务对照；不达标回滚；版本差异与原因写审计 |
+
+**关键取舍**：风格与技能都能"自己长"，但**发布权在人**。理由：一次错误固化成"规范"的代价，远高于多问一句。
+
+### 11.3 Mermaid（v2 精简版）
 
 ```mermaid
-flowchart TB
-  subgraph SRC[输入源]
-    M[会议音频/转写]:::s
-    C[DSH 会话轨迹]:::s
-    F[文件导入]:::s
-    U[UI 操作/偏好]:::s
+flowchart LR
+  subgraph IN[输入]
+    A1[会议音频/转写]:::i
+    A2[会话轨迹]:::i
+    A3[上传 PPT/PDF/DOCX]:::i
   end
 
-  subgraph L0[L0 事件层 · append-only]
-    J[journal / events.jsonl]:::l0
+  subgraph P0[解析与蒸馏]
+    P1[格式识别·版面/母版解析·OCR]:::p
+    P2[风格指纹: 配色/字体/版式]:::p
+    P3[技能候选: 重复流程/手改 diff]:::p
+    P4[术语抽取]:::p
   end
 
-  subgraph L1[L1 条目层 · 唯一来源]
-    E[(entries + FTS5 + 版本 + 审计)]:::l1
-    G[[术语图]]:::l1
-    K[[技能注册表 SKILL.md]]:::l1
-    P[[个性化缓存 (user,project,app)]]:::l1
+  subgraph HUB[L1 条目层]
+    H1[(entries + FTS5)]:::h
+    H2[[术语图 + 实体卡]]:::h
+    H3[[风格库 style-pack]]:::h
+    H4[[技能注册表]]:::h
   end
 
-  subgraph L2[L2 召回层 · 打分与预算]
-    R[混合检索 + 图扩展 + 预算截断]:::l2
+  subgraph REC[召回]
+    R1[文本/结构/风格多路 + 融合打分 + 预算]:::r
   end
 
-  subgraph L3[L3 注入层]
-    B1[纪要写作包]:::l3
-    B2[润色/术语包]:::l3
-    B3[工作台卡片包]:::l3
-    B4[技能提示包]:::l3
+  subgraph USE[注入与产出]
+    U1[纪要包]:::u
+    U2[PPT 生成包]:::u
+    U3[润色/工作台]:::u
   end
 
-  subgraph GOV[治理横切]
-    A[权限/作用域]:::g
-    B[敏感度/脱敏]:::g
-    C2[衰减/固化]:::g
-    D[冲突/审计/导出]:::g
+  subgraph LOOP[闭环]
+    L1[技能创建: 候选→校验→确认→挂载]:::l
+    L2[技能进化: 遥测→归因→提案→灰度→回滚]:::l
+    L3[风格蒸馏: 指纹→聚类→注入→diff 回灌]:::l
   end
 
-  M --> J
-  C --> J
-  F --> J
-  U --> P
-  J --> E
-  E --> G
-  E --> K
-  E --> P
-  E --> R
-  G --> R
-  K --> R
-  P --> R
-  R --> B1 & B2 & B3 & B4
-  B1 --> OUT1[会议纪要 / minutes.csv]:::o
-  B2 --> OUT2[语音输入润色 / 热词]:::o
-  B3 --> OUT3[办公工作台]:::o
-  B4 --> OUT4[skill 运行时]:::o
-  GOV -.-> L1
-  GOV -.-> L2
-  classDef s fill:#eef4ff,stroke:#4b7bec,color:#123
-  classDef l0 fill:#f6f7fb,stroke:#8a94a6,color:#111
-  classDef l1 fill:#eafaf1,stroke:#27ae60,color:#0b3
-  classDef l2 fill:#fff7e6,stroke:#f39c12,color:#7a4b00
-  classDef l3 fill:#f3e8ff,stroke:#8e44ad,color:#3b0a5c
-  classDef g fill:#fdecea,stroke:#c0392b,color:#5a1410
-  classDef o fill:#e8f6f3,stroke:#16a085,color:#053
+  A1 --> P1
+  A2 --> P3
+  A3 --> P1
+  P1 --> P2 & P3 & P4
+  P2 --> H3
+  P3 --> H4
+  P4 --> H2
+  P1 --> H1
+  H1 --> R1
+  H2 --> R1
+  H3 --> R1
+  H4 --> R1
+  R1 --> U1 & U2 & U3
+  U2 -.手改 diff.-> L3
+  U1 & U2 -.遥测.-> L2
+  L2 -.提案.-> H4
+  L3 -.新指纹.-> H3
+  L1 -.候选.-> H4
+  classDef i fill:#eef4ff,stroke:#4b7bec
+  classDef p fill:#ecfdf5,stroke:#0f766e
+  classDef h fill:#eafaf1,stroke:#27ae60
+  classDef r fill:#fff7e6,stroke:#f39c12
+  classDef u fill:#f3e8ff,stroke:#8e44ad
+  classDef l fill:#fff7ed,stroke:#c2410c
 ```

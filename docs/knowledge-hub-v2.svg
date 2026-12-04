@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1060" viewBox="0 0 1320 1060" font-family="'Microsoft YaHei','PingFang SC',Arial,sans-serif">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#5b6472"/></marker>
+    <marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#27ae60"/></marker>
+    <marker id="ab" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8e44ad"/></marker>
+    <marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#f39c12"/></marker>
+  </defs>
+
+  <rect width="1320" height="1060" fill="#ffffff"/>
+  <text x="36" y="42" font-size="23" font-weight="700" fill="#111">统一知识中枢 v2：解析 → 蒸馏 → 召回 → 自主创建/进化</text>
+  <text x="36" y="66" font-size="13" fill="#5b6472">知识/记忆/术语/风格/技能共用一个条目层；左：资产生产与消费主链　右：三个闭环（技能创建、技能进化、风格蒸馏）</text>
+
+  <!-- ================= 左：主链 ================= -->
+  <text x="36" y="100" font-size="13" font-weight="700" fill="#4b7bec">① 输入（多模态）</text>
+  <g fill="#eef4ff" stroke="#4b7bec">
+    <rect x="36"  y="110" width="150" height="44" rx="7"/>
+    <rect x="196" y="110" width="150" height="44" rx="7"/>
+    <rect x="356" y="110" width="150" height="44" rx="7"/>
+    <rect x="516" y="110" width="150" height="44" rx="7"/>
+  </g>
+  <g font-size="12" fill="#123">
+    <text x="58"  y="137">会议音频 / 转写</text>
+    <text x="214" y="137">DSH 会话轨迹</text>
+    <text x="370" y="137">用户上传文档</text>
+    <text x="536" y="137">PPT / PDF / DOCX</text>
+  </g>
+
+  <!-- 解析层 -->
+  <text x="36" y="188" font-size="13" font-weight="700" fill="#0f766e">② 文档解析（Parser）</text>
+  <rect x="36" y="198" width="630" height="104" rx="9" fill="#ecfdf5" stroke="#0f766e"/>
+  <g font-size="12" fill="#064e3b">
+    <text x="52" y="220" font-weight="700">格式识别 → 版面/母版解析 → 文本·表格·图表·图片(OCR) → 结构树</text>
+    <text x="52" y="242">PPT 特化：母版与占位符、字体/字号、配色主题、版式网格、图形与图片比例、动画与转场</text>
+    <text x="52" y="262">产出（每个文档一条 artifact）：结构树 + 风格指纹 + 片段索引 + 页级截图</text>
+    <text x="52" y="284" fill="#0f766e">失败可降级：解析器不可用 → 只存原文与页级 OCR，标注“未结构化”，不假装成功</text>
+  </g>
+
+  <!-- 蒸馏层 -->
+  <text x="36" y="336" font-size="13" font-weight="700" fill="#b45309">③ 蒸馏（Distiller）：把文档变成“偏好 / 风格 / 技能候选”</text>
+  <rect x="36" y="346" width="630" height="118" rx="9" fill="#fffbeb" stroke="#b45309"/>
+  <g font-size="12" fill="#78350f">
+    <text x="52" y="368" font-weight="700">风格指纹 → 风格包（style pack）</text>
+    <text x="68" y="386">配色（主/辅/强调）、字体族与字号阶梯、留白与栅格、母版版式偏好、图表与图片处理习惯</text>
+    <text x="52" y="408" font-weight="700">重复与改动 → 技能候选（skill candidate）</text>
+    <text x="68" y="426">同一目标出现 ≥3 次且成功，或用户反复手改同一类产出（diff 即偏好）</text>
+    <text x="52" y="448" font-weight="700">文档术语 → 术语条目</text>
+    <text x="68" y="462">项目名、插件名、缩写、团队名；与会议纪要用同一术语图</text>
+  </g>
+
+  <!-- 中枢 -->
+  <text x="36" y="500" font-size="13" font-weight="700" fill="#27ae60">④ L1 条目层（唯一来源，可重建）</text>
+  <rect x="36" y="510" width="630" height="170" rx="9" fill="#eafaf1" stroke="#27ae60"/>
+  <rect x="52" y="526" width="290" height="70" rx="7" fill="#fff" stroke="#27ae60"/>
+  <text x="66" y="546" font-size="12" font-weight="700" fill="#0b3">entries（统一条目）</text>
+  <text x="66" y="566" font-size="11" fill="#234">fact · term · preference · skill · episode · artifact</text>
+  <text x="66" y="584" font-size="10" fill="#4b5563">FTS5 全文 · 版本 · 审计 · 证据（原文/说话人/页码）</text>
+  <rect x="354" y="526" width="296" height="70" rx="7" fill="#fff" stroke="#27ae60"/>
+  <text x="368" y="546" font-size="12" font-weight="700" fill="#0b3">术语图 + 实体卡</text>
+  <text x="368" y="566" font-size="11" fill="#234">人/团队/项目/产品</text>
+  <text x="368" y="584" font-size="10" fill="#4b5563">冲突：最新 + 证据更强的一方胜</text>
+  <rect x="52" y="606" width="290" height="56" rx="7" fill="#fff" stroke="#27ae60"/>
+  <text x="66" y="627" font-size="12" font-weight="700" fill="#0b3">风格库（style pack，版本化）</text>
+  <text x="66" y="647" font-size="11" fill="#234">从上传 PPT 蒸馏；按项目/团队覆盖</text>
+  <rect x="354" y="606" width="296" height="56" rx="7" fill="#fff" stroke="#27ae60"/>
+  <text x="368" y="627" font-size="12" font-weight="700" fill="#0b3">技能注册表（SKILL.md）</text>
+  <text x="368" y="647" font-size="11" fill="#234">candidate/active/deprecated · 来源 · 使用计数</text>
+
+  <!-- 召回 -->
+  <text x="36" y="700" font-size="13" font-weight="700" fill="#f39c12">⑤ 召回（多路融合）</text>
+  <rect x="36" y="710" width="630" height="96" rx="9" fill="#fff7e6" stroke="#f39c12"/>
+  <g font-size="12" fill="#7a4b00">
+    <text x="52" y="732">文本 BM25/FTS ＋ 结构（页/版式/表格）＋ 向量（可选）＋ 术语图扩展 ＋ 风格匹配 ＋ 最近使用</text>
+    <text x="52" y="754">score = 0.4*相关度 + 0.2*结构/风格匹配 + 0.15*置信度 + 0.15*时效 + 0.1*同项目</text>
+    <text x="52" y="776">预算：静态 2400 / 动态 1600 / 转写 2000 字；命中与截断记 trace（可按 id 回查来源）</text>
+    <text x="52" y="796" fill="#a16207">风格召回是独立一路：生成 PPT 时先取 style pack，再取同类历史页做参照</text>
+  </g>
+
+  <!-- 注入/生成 -->
+  <text x="36" y="840" font-size="13" font-weight="700" fill="#8e44ad">⑥ 注入与生成</text>
+  <g fill="#f3e8ff" stroke="#8e44ad">
+    <rect x="36"  y="850" width="150" height="52" rx="7"/>
+    <rect x="196" y="850" width="150" height="52" rx="7"/>
+    <rect x="356" y="850" width="150" height="52" rx="7"/>
+    <rect x="516" y="850" width="150" height="52" rx="7"/>
+  </g>
+  <g font-size="12" fill="#3b0a5c">
+    <text x="58"  y="872">纪要写作包</text>
+    <text x="212" y="872">PPT 生成包</text>
+    <text x="372" y="872">润色/术语包</text>
+    <text x="532" y="872">工作台包</text>
+  </g>
+  <g font-size="10" fill="#5b3a72">
+    <text x="52"  y="892">术语+历史+偏好</text>
+    <text x="206" y="892">风格包+版式+历史页</text>
+    <text x="372" y="892">热词+风格+上下文</text>
+    <text x="536" y="892">今日/待办/提醒</text>
+  </g>
+
+  <g font-size="12" fill="#053">
+    <text x="36" y="928" font-weight="700" fill="#16a085">消费结果（闭环的输入）</text>
+    <text x="36" y="948">会议纪要 + minutes.csv　·　PPT 产出文件　·　润色后文本　·　skill 运行时调用</text>
+    <text x="36" y="968" fill="#0f766e">每次产出都带 feedback：用户是否手改（diff）、是否采纳、失败原因 → 回到右侧闭环</text>
+  </g>
+
+  <!-- 左列主箭头 -->
+  <g stroke="#5b6472" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M111,154 L111,198"/><path d="M271,154 L271,198"/><path d="M431,154 L431,198"/><path d="M591,154 L591,198"/>
+    <path d="M351,302 L351,346"/>
+    <path d="M351,464 L351,510"/>
+    <path d="M351,680 L351,710"/>
+    <path d="M351,806 L351,850"/>
+    <path d="M111,902 L111,940"/>
+  </g>
+
+  <!-- ================= 右：三个闭环 ================= -->
+  <text x="700" y="100" font-size="13" font-weight="700" fill="#27ae60">A. 技能自主创建（self-authoring）</text>
+  <rect x="700" y="110" width="584" height="268" rx="10" fill="#f0fdf4" stroke="#27ae60"/>
+  <g font-size="12" fill="#14532d">
+    <text x="718" y="134">触发：重复成功 ≥3 次 / 用户反复手改同类产出 / 显式“把这件事做成技能”</text>
+  </g>
+  <g fill="#ffffff" stroke="#27ae60">
+    <rect x="718" y="146" width="150" height="42" rx="6"/>
+    <rect x="886" y="146" width="150" height="42" rx="6"/>
+    <rect x="1054" y="146" width="212" height="42" rx="6"/>
+    <rect x="1054" y="204" width="212" height="42" rx="6"/>
+    <rect x="886" y="204" width="150" height="42" rx="6"/>
+    <rect x="718" y="204" width="150" height="42" rx="6"/>
+  </g>
+  <g font-size="11" fill="#14532d">
+    <text x="730" y="163" font-weight="700">① 会话/文档轨迹</text><text x="730" y="179">goal·步骤·工具</text>
+    <text x="898" y="163" font-weight="700">② 意图抽取</text><text x="898" y="179">inputs/outputs/边界</text>
+    <text x="1066" y="163" font-weight="700">③ 生成 SKILL.md 草稿</text><text x="1066" y="179">Workflow / IO / Boundaries / Example</text>
+    <text x="1066" y="221" font-weight="700">④ skill_validate 校验</text><text x="1066" y="237">frontmatter·kebab-case·非空</text>
+    <text x="898" y="221" font-weight="700">⑤ 人工确认</text><text x="898" y="237">候选→active</text>
+    <text x="730" y="221" font-weight="700">⑥ 挂载 provider</text><text x="730" y="237">rank 300，立即可用</text>
+  </g>
+  <g stroke="#27ae60" stroke-width="1.4" fill="none" marker-end="url(#ag)">
+    <path d="M868,167 L886,167"/><path d="M1036,167 L1054,167"/>
+    <path d="M1160,188 L1160,204"/><path d="M1054,225 L1036,225"/>
+    <path d="M886,225 L868,225"/><path d="M793,246 L793,300 L1150,300 L1150,252"/>
+  </g>
+  <text x="718" y="318" font-size="11" fill="#15803d">未确认不发布；每次发布记版本、来源会话与 rollback 点</text>
+
+  <text x="700" y="404" font-size="13" font-weight="700" fill="#c2410c">B. 技能自主进化（self-evolving）</text>
+  <rect x="700" y="414" width="584" height="250" rx="10" fill="#fff7ed" stroke="#c2410c"/>
+  <g fill="#ffffff" stroke="#c2410c">
+    <rect x="718" y="432" width="250" height="46" rx="6"/>
+    <rect x="982" y="432" width="284" height="46" rx="6"/>
+    <rect x="982" y="494" width="284" height="46" rx="6"/>
+    <rect x="718" y="494" width="250" height="46" rx="6"/>
+  </g>
+  <g font-size="11" fill="#7c2d12">
+    <text x="732" y="452" font-weight="700">① 使用遥测</text><text x="732" y="468">成功/失败/耗时/用户手改 diff</text>
+    <text x="996" y="452" font-weight="700">② 评分与归因</text><text x="996" y="468">哪一步失败：解析·召回·生成·格式</text>
+    <text x="996" y="514" font-weight="700">③ 改进提案</text><text x="996" y="530">改步骤/补边界/改 description 提高触发</text>
+    <text x="732" y="514" font-weight="700">④ 灰度 + 对比</text><text x="732" y="530">新旧版本同一任务对照</text>
+  </g>
+  <g stroke="#c2410c" stroke-width="1.4" fill="none" marker-end="url(#a)">
+    <path d="M968,455 L982,455"/><path d="M1124,478 L1124,494"/>
+    <path d="M982,517 L968,517"/><path d="M843,540 L843,586 L1180,586 L1180,540"/>
+  </g>
+  <text x="718" y="612" font-size="11" fill="#9a3412">改进不达标则回滚；版本差异与原因写入审计，不允许静默换版本</text>
+  <text x="718" y="632" font-size="11" fill="#9a3412">用户手改 diff 是最高质量信号：它同时改技能（步骤）与风格（外观）</text>
+
+  <text x="700" y="690" font-size="13" font-weight="700" fill="#7c3aed">C. 风格蒸馏（从你上传的 PPT 学到喜好）</text>
+  <rect x="700" y="700" width="584" height="252" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+  <g fill="#ffffff" stroke="#7c3aed">
+    <rect x="718" y="716" width="170" height="44" rx="6"/>
+    <rect x="906" y="716" width="170" height="44" rx="6"/>
+    <rect x="1094" y="716" width="172" height="44" rx="6"/>
+    <rect x="1094" y="778" width="172" height="44" rx="6"/>
+    <rect x="906" y="778" width="170" height="44" rx="6"/>
+    <rect x="718" y="778" width="170" height="44" rx="6"/>
+  </g>
+  <g font-size="11" fill="#4c1d95">
+    <text x="730" y="735" font-weight="700">① 上传 PPT</text><text x="730" y="751">历史稿 + 这次手改稿</text>
+    <text x="918" y="735" font-weight="700">② 风格指纹</text><text x="918" y="751">配色/字体/版式/母版</text>
+    <text x="1106" y="735" font-weight="700">③ 聚类成风格包</text><text x="1106" y="751">项目/团队/场景各一套</text>
+    <text x="1106" y="797" font-weight="700">④ 生成时注入</text><text x="1106" y="813">先风格包，再同类历史页</text>
+    <text x="918" y="797" font-weight="700">⑤ 手改 diff 回灌</text><text x="918" y="813">改了什么就学什么</text>
+    <text x="730" y="797" font-weight="700">⑥ 版本化风格包</text><text x="730" y="813">可回滚、可对比、可导出</text>
+  </g>
+  <g stroke="#7c3aed" stroke-width="1.4" fill="none" marker-end="url(#ab)">
+    <path d="M888,738 L906,738"/><path d="M1076,738 L1094,738"/>
+    <path d="M1180,760 L1180,778"/><path d="M1094,800 L1076,800"/>
+    <path d="M906,800 L888,800"/><path d="M803,822 L803,866 L1160,866 L1160,822"/>
+  </g>
+  <text x="718" y="892" font-size="11" fill="#5b21b6">风格包只描述“怎么呈现”，不改事实内容；内容性偏好（写多长、要不要建议）走 preference 条目</text>
+  <text x="718" y="914" font-size="11" fill="#5b21b6">同一份 PPT 既是 artifact（原件）、也是 preference（风格）、也可能是 skill 的 Example</text>
+  <text x="718" y="936" font-size="11" fill="#5b21b6">隐私：上传件按 sensitivity 标注，secret 只留指纹不留原文</text>
+
+  <!-- 左右双向箭头：闭环读写中枢 -->
+  <g stroke="#5b6472" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#a)">
+    <path d="M666,590 L700,590"/>
+    <path d="M700,800 L666,800"/>
+  </g>
+  <text x="676" y="580" font-size="10" fill="#5b6472" text-anchor="end">写回</text>
+  <text x="676" y="816" font-size="10" fill="#5b6472" text-anchor="end">读取</text>
+
+  <!-- 底部治理条 -->
+  <rect x="36" y="990" width="1248" height="52" rx="8" fill="#fdecea" stroke="#c0392b"/>
+  <text x="52" y="1012" font-size="12" font-weight="700" fill="#5a1410">治理横切：写入分级（事实自动 / 偏好与技能需确认）· 作用域（user/project/team）· 敏感度与脱敏 · 衰减与固化 · 冲突与版本 · 可解释 trace · 审计与导出 · 后端适配（dsh-knowledge 只做镜像，中枢是唯一来源）</text>
+  <text x="52" y="1032" font-size="11" fill="#7f1d1d">原则：解析失败要标注“未结构化”，召回为空要说明“没有依据”，技能/风格升级必须可回滚——不静默降级、不假装确定。</text>
+</svg>
