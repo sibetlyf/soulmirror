@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="1120" viewBox="0 0 1340 1120" font-family="'Microsoft YaHei','PingFang SC',Arial,sans-serif">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#6b7280"/></marker>
+  </defs>
+  <rect width="1340" height="1120" fill="#ffffff"/>
+
+  <text x="34" y="40" font-size="22" font-weight="700" fill="#111">知识中枢能力盘点：已实现 / 部分实现 / 未实现</text>
+  <text x="34" y="64" font-size="12.5" fill="#4b5563">绿＝已有并用在线上路径　橙＝有零件但未接成链路　灰虚线＝新设计、尚未写代码</text>
+
+  <!-- 图例 -->
+  <g font-size="12">
+    <rect x="34" y="76" width="16" height="16" rx="3" fill="#dcfce7" stroke="#16a34a"/><text x="58" y="89" fill="#14532d">已实现（可直接用）</text>
+    <rect x="218" y="76" width="16" height="16" rx="3" fill="#fef3c7" stroke="#d97706"/><text x="242" y="89" fill="#78350f">部分实现（缺链路/未接入）</text>
+    <rect x="452" y="76" width="16" height="16" rx="3" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/><text x="476" y="89" fill="#374151">未实现（新设计）</text>
+    <text x="700" y="89" fill="#6b7280">截至 2026-12-04 · 插件 v1.5.32</text>
+  </g>
+
+  <!-- ============ 左列 ============ -->
+  <text x="34" y="118" font-size="13" font-weight="700" fill="#4b7bec">① 输入</text>
+  <g>
+    <rect x="34" y="128" width="146" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="46" y="153" font-size="11.5" fill="#14532d">✔ 会议音频/转写</text>
+    <rect x="188" y="128" width="146" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="200" y="153" font-size="11.5" fill="#14532d">✔ DSH 会话轨迹</text>
+    <rect x="342" y="128" width="146" height="40" rx="6" fill="#fef3c7" stroke="#d97706"/>
+    <text x="354" y="146" font-size="11.5" fill="#78350f">◐ 用户上传文件</text>
+    <text x="354" y="161" font-size="10" fill="#92400e">音频可导入；文档未接</text>
+    <rect x="496" y="128" width="146" height="40" rx="6" fill="#fef3c7" stroke="#d97706"/>
+    <text x="508" y="146" font-size="11.5" fill="#78350f">◐ UI 操作/偏好</text>
+    <text x="508" y="161" font-size="10" fill="#92400e">散在 config，未统一</text>
+  </g>
+
+  <text x="34" y="196" font-size="13" font-weight="700" fill="#0f766e">② 文档解析（PPT / PDF / DOCX）</text>
+  <rect x="34" y="206" width="608" height="86" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="5 4"/>
+  <g font-size="11.5" fill="#374151">
+    <text x="48" y="228">✘ 格式识别（按扩展名/魔数）　✘ 版面与母版解析　✘ 文本/表格/图表结构树</text>
+    <text x="48" y="248">✘ 图片与文字 OCR　✘ PPT 特化：字体字号、配色主题、版式栅格、图片比例、动画转场</text>
+    <text x="48" y="268" fill="#6b7280">现状：只有会议音频转写（ASR），文档类输入完全没有解析代码；</text>
+    <text x="48" y="284" fill="#6b7280">规划：解析失败要标注“未结构化”，不许假装成功。</text>
+  </g>
+
+  <text x="34" y="322" font-size="13" font-weight="700" fill="#b45309">③ 蒸馏（文档/轨迹 → 偏好·风格·技能·术语）</text>
+  <rect x="34" y="332" width="608" height="104" rx="8" fill="#fffbeb" stroke="#d97706"/>
+  <g font-size="11.5">
+    <text x="48" y="354" fill="#78350f">✘ 风格指纹（配色/字体/版式/母版）　→ 风格包（从上传 PPT 学习）</text>
+    <text x="48" y="374" fill="#78350f">✘ 技能候选（重复成功流程 / 用户反复手改 diff）</text>
+    <text x="48" y="394" fill="#92400e">◐ 术语抽取：dictionary 支持手工/命中计数；glossary 从纪要附录抽取</text>
+    <text x="48" y="412" fill="#6b7280">◐ 风格包：有 12 个内置包 + frontApp 路由，但没有“从你的 PPT 学”的能力</text>
+    <text x="48" y="430" fill="#6b7280">现状：三类蒸馏里只有术语有一半；风格与技能全靠人工维护。</text>
+  </g>
+
+  <text x="34" y="470" font-size="13" font-weight="700" fill="#27ae60">④ 条目层（唯一来源）</text>
+  <rect x="34" y="480" width="608" height="150" rx="8" fill="#f9fafb" stroke="#9ca3af"/>
+  <g>
+    <rect x="46" y="492" width="284" height="58" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="58" y="512" font-size="11.5" fill="#374151">✘ entries 统一条目 + FTS5 + 版本/审计</text>
+    <text x="58" y="530" font-size="10" fill="#6b7280">现状：kb-index 是全文 n-gram 索引，无条目模型</text>
+
+    <rect x="342" y="492" width="288" height="58" rx="6" fill="#fef3c7" stroke="#d97706"/>
+    <text x="354" y="512" font-size="11.5" fill="#78350f">◐ 术语：dictionary.json + glossary</text>
+    <text x="354" y="530" font-size="10" fill="#92400e">两套并存，未合并成术语图；无实体卡</text>
+
+    <rect x="46" y="560" width="284" height="58" rx="6" fill="#fef3c7" stroke="#d97706"/>
+    <text x="58" y="580" font-size="11.5" fill="#78350f">◐ 风格库：style-packs（内置 12 包）</text>
+    <text x="58" y="598" font-size="10" fill="#92400e">可路由可保存；无版本、无从文档学习</text>
+
+    <rect x="342" y="560" width="288" height="58" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="354" y="580" font-size="11.5" fill="#374151">✘ 技能注册表（SKILL.md / provider）</text>
+    <text x="354" y="598" font-size="10" fill="#6b7280">无自建技能；只用 DSH 自带 skills</text>
+  </g>
+  <g font-size="10.5" fill="#4b5563">
+    <text x="46" y="626">✔ 已有事实层：journal.jsonl / events.jsonl（append-only）　✔ 已有纪要历史快照 minutes-history-*（可回滚）</text>
+  </g>
+
+  <text x="34" y="668" font-size="13" font-weight="700" fill="#f39c12">⑤ 召回</text>
+  <rect x="34" y="678" width="608" height="92" rx="8" fill="#fff7e6" stroke="#f39c12"/>
+  <g font-size="11.5" fill="#7a4b00">
+    <text x="48" y="700">✔ 文本召回：kb-index 全文 n-gram（纪要生成时检索历史纪要）</text>
+    <text x="48" y="720">✔ 词条召回：dictionary 热词（纠错/润色）　◐ glossary 口径注入（库还很小）</text>
+    <text x="48" y="740">✘ 结构召回（页/版式/表格）　✘ 向量召回　✘ 风格匹配　◐ 预算分层（有 static/dynamic/transcript 预算，未统一打分）</text>
+    <text x="48" y="760" fill="#6b7280">现状：多路融合只实现了“文本”这一路；trace 只有延迟统计，无 per-entry 命中记录。</text>
+  </g>
+
+  <text x="34" y="802" font-size="13" font-weight="700" fill="#8e44ad">⑥ 注入与产出</text>
+  <g>
+    <rect x="34" y="812" width="146" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="46" y="832" font-size="11.5" fill="#14532d">✔ 会议纪要</text>
+    <text x="46" y="849" font-size="10" fill="#166534">四项+人话感+CSV</text>
+    <rect x="188" y="812" width="146" height="52" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="200" y="832" font-size="11.5" fill="#374151">✘ PPT 生成</text>
+    <text x="200" y="849" font-size="10" fill="#6b7280">无生成链路</text>
+    <rect x="342" y="812" width="146" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="354" y="832" font-size="11.5" fill="#14532d">✔ 语音输入/润色</text>
+    <text x="354" y="849" font-size="10" fill="#166534">热词+partial</text>
+    <rect x="496" y="812" width="146" height="52" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="508" y="832" font-size="11.5" fill="#14532d">✔ 工作台/日历</text>
+    <text x="508" y="849" font-size="10" fill="#166534">另一插件，已上线</text>
+  </g>
+  <g font-size="10.5" fill="#4b5563">
+    <text x="34" y="884">◐ 知识库写入 dsh-knowledge 已实现（纪要自动入库）；✔ 纪要 CSV 供 Excel 编辑</text>
+  </g>
+
+  <!-- 左列箭头 -->
+  <g stroke="#6b7280" stroke-width="1.3" fill="none" marker-end="url(#ar)">
+    <path d="M107,168 L107,206"/><path d="M261,168 L261,206"/><path d="M415,168 L415,206"/><path d="M569,168 L569,206"/>
+    <path d="M338,292 L338,332"/><path d="M338,436 L338,480"/><path d="M338,630 L338,678"/><path d="M338,770 L338,812"/>
+  </g>
+
+  <!-- ============ 右列：闭环 ============ -->
+  <text x="700" y="118" font-size="13" font-weight="700" fill="#16a34a">A. 技能自主创建（未实现）</text>
+  <rect x="700" y="128" width="606" height="188" rx="9" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="5 4"/>
+  <g font-size="11" fill="#374151">
+    <text x="716" y="150">触发：同一流程成功 ≥3 次 / 用户反复手改同类产出 / 显式“做成技能”</text>
+    <text x="716" y="176">① 会话/文档轨迹 → ② 意图抽取（goal·步骤·工具·IO·边界）→ ③ 生成 SKILL.md 草稿</text>
+    <text x="716" y="198">④ skill_validate 校验（frontmatter·kebab-case·正文非空）→ ⑤ 人工确认 → ⑥ 挂载 provider（rank 300）</text>
+    <text x="716" y="222" fill="#6b7280">现状：0 代码。参考实现 dsh-skill-creator 的 4 个工具与 provider 挂载方式可直接移植。</text>
+    <text x="716" y="244" fill="#6b7280">约束：未确认不发布；每次发布记版本、来源会话与 rollback 点。</text>
+    <text x="716" y="268" fill="#9ca3af">▶ 依赖：④ 条目层要有技能注册表；② 蒸馏要有技能候选。</text>
+    <text x="716" y="292" fill="#9ca3af">▶ 预计工作量：中（4 工具 + 挂载 + 校验，逻辑可离线测试）。</text>
+  </g>
+
+  <text x="700" y="346" font-size="13" font-weight="700" fill="#c2410c">B. 技能自主进化（未实现）</text>
+  <rect x="700" y="356" width="606" height="150" rx="9" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="5 4"/>
+  <g font-size="11" fill="#374151">
+    <text x="716" y="378">① 使用遥测（成功/失败/耗时/用户手改 diff）→ ② 归因（哪一步坏：解析·召回·生成·格式）</text>
+    <text x="716" y="400">③ 改进提案（改步骤/补边界/改 description 提高触发）→ ④ 灰度对照 → 不达标回滚</text>
+    <text x="716" y="424" fill="#6b7280">现状：0 代码。手改 diff 目前只在“自进化观察”模块里做过文本级 diff，未接技能。</text>
+    <text x="716" y="446" fill="#6b7280">约束：不允许静默换版本；版本差异与原因写入审计。</text>
+    <text x="716" y="470" fill="#9ca3af">▶ 依赖：A 先落地（没有技能就没有可进化的对象）。</text>
+    <text x="716" y="492" fill="#9ca3af">▶ 预计工作量：中偏大（灰度对照要能自动跑同一任务两遍）。</text>
+  </g>
+
+  <text x="700" y="546" font-size="13" font-weight="700" fill="#7c3aed">C. 风格蒸馏：从你上传的 PPT 学偏好（未实现）</text>
+  <rect x="700" y="556" width="606" height="182" rx="9" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="5 4"/>
+  <g font-size="11" fill="#374151">
+    <text x="716" y="578">① 上传 PPT（历史稿 + 这次手改稿）→ ② 风格指纹（配色/字体/版式/母版）</text>
+    <text x="716" y="600">③ 聚类成风格包（项目/团队/场景各一套）→ ④ 生成时注入（先风格包，再同类历史页）</text>
+    <text x="716" y="622">⑤ 手改 diff 回灌 → ⑥ 版本化风格包（可回滚、可对比、可导出）</text>
+    <text x="716" y="646" fill="#92400e">◐ 已有零件：style-packs 有 12 个内置包、路由与保存；但没有指纹抽取与聚类。</text>
+    <text x="716" y="668" fill="#6b7280">约束：单份 PPT 只产生候选指纹；同特征 ≥2 份才升为 active；secret 只留指纹不留原文。</text>
+    <text x="716" y="692" fill="#9ca3af">▶ 依赖：② 文档解析（无解析就没有指纹）。建议先做这一条，风险最低。</text>
+    <text x="716" y="714" fill="#9ca3af">▶ 预计工作量：中（解析器 + 指纹 + 聚类 + 注入）。</text>
+  </g>
+
+  <text x="700" y="768" font-size="13" font-weight="700" fill="#c0392b">D. 治理（大部分未实现）</text>
+  <rect x="700" y="778" width="606" height="150" rx="9" fill="#fdecea" stroke="#c0392b"/>
+  <g font-size="11" fill="#5a1410">
+    <text x="716" y="800">◐ 作用域：config 有 activeApp/知识库 profile，但没有 user/project/team 三级隔离</text>
+    <text x="716" y="820">◐ 衰减与固化：memory-layers 有 warm/cold 与固化阈值，但记忆未进检索</text>
+    <text x="716" y="840">◐ 冲突与版本：纪要历史快照可回滚；条目级版本/冲突解决未实现</text>
+    <text x="716" y="860">◐ 可解释 trace：有延迟 p50/p95 与召回块长度日志；无 per-entry 命中记录</text>
+    <text x="716" y="880">✘ 敏感度与脱敏　✘ 审计（谁改了哪条）　✘ 导出/导入（条目级）</text>
+    <text x="716" y="902" fill="#7f1d1d">✘ 后端适配：目前只单向写 dsh-knowledge，中枢不是唯一来源</text>
+    <text x="716" y="922" fill="#7f1d1d">✘ 个性化缓存统一托管（风格/音色/热词/UI 偏好按 (user,project,app) 存）</text>
+  </g>
+
+  <!-- 右列 vs 左列 的读写关系 -->
+  <g stroke="#6b7280" stroke-width="1.3" stroke-dasharray="5 4" fill="none" marker-end="url(#ar)">
+    <path d="M642,560 L700,560"/>
+    <path d="M700,700 L642,700"/>
+  </g>
+  <text x="646" y="552" font-size="10" fill="#6b7280" text-anchor="end">写回（未来）</text>
+  <text x="646" y="718" font-size="10" fill="#6b7280" text-anchor="end">读取（未来）</text>
+
+  <!-- 底部统计 -->
+  <rect x="34" y="950" width="1272" height="86" rx="8" fill="#f9fafb" stroke="#9ca3af"/>
+  <text x="50" y="971" font-size="12" font-weight="700" fill="#111">盘点结论（按“能不能马上用”排序）</text>
+  <g font-size="11.5" fill="#374151">
+    <text x="50" y="990">✔ 已实现并在线：会议采集 · 双路混音 · 实时转写 · 四项纪要（人话感/表格/CSV）· 纪要全文召回 · 热词与口径注入 · 知识库写入 · 事件日志 · 纪要历史回滚</text>
+    <text x="50" y="1008">◐ 部分实现：术语（两套未合并）· 风格包（只有内置，不能学）· 记忆（只存不检索）· 预算分层（未统一打分）· trace/版本/审计（只有零件）</text>
+  </g>
+  <text x="50" y="1026" font-size="11.5" fill="#7f1d1d">✘ 未实现：文档解析 · 风格蒸馏 · 技能自建/进化 · entries 统一条目 · 多路融合召回 · 敏感度/审计/导出 · 个性化缓存托管</text>
+
+  <text x="34" y="1064" font-size="11" fill="#6b7280">建议实施顺序：① 文档解析 → ② 风格指纹/风格包（可立刻用你 2–3 份 PPT 验证）→ ③ entries 统一条目与多路召回 → ④ 技能自建 → ⑤ 技能进化 → ⑥ 治理补齐</text>
+  <text x="34" y="1086" font-size="11" fill="#6b7280">原因：解析与风格是其他一切的前置；技能自建依赖蒸馏出的候选；治理放最后但要在技能发布前补上“确认 + 回滚”。</text>
+</svg>

@@ -264,3 +264,41 @@ flowchart LR
   classDef u fill:#f3e8ff,stroke:#8e44ad
   classDef l fill:#fff7ed,stroke:#c2410c
 ```
+
+---
+
+## 12. 能力盘点：已实现 / 部分 / 未实现
+
+配图：[knowledge-hub-v3-status.svg](./knowledge-hub-v3-status.svg) · [knowledge-hub-v3-status.png](./knowledge-hub-v3-status.png)
+
+| 能力 | 状态 | 证据 / 缺口 |
+|---|---|---|
+| 会议采集 + 双路混音 + 实时转写 | ✔ 已实现 | `session.js` / `audio-mix.js`；线上每天都在用 |
+| 四项纪要（人话感、表格规范化、CSV） | ✔ 已实现 | v1.5.26–v1.5.31；真实 49 分钟会议跑通（人话感 100） |
+| 纪要全文召回（历史纪要进写作） | ✔ 已实现 | `kb-index.js`，`kb-index.json` 935KB / 29 篇 |
+| 热词（纠错 / 润色） | ✔ 已实现 | `dictionary.js` + 热词预算 |
+| 名词口径注入 | ◐ 部分 | `minutes-glossary.js` 有抽取/合并/召回；库还很小 |
+| 风格包 | ◐ 部分 | `style-packs.js` 内置 12 包 + frontApp 路由；**不能从文档学** |
+| 记忆 | ◐ 部分 | `memory.json` 520KB + warm/cold 衰减；**只存不检索** |
+| 事件日志 / 纪要历史回滚 | ✔ 已实现 | `journal.js`；`minutes-history-*` |
+| 知识库写入 dsh-knowledge | ✔ 已实现 | `knowledge.js` via Host API（单向） |
+| 注入预算分层 | ◐ 部分 | `pipeline-layers.js` 有 2400/1600/2000 预算；未统一打分 |
+| 文档解析（PPT / PDF / DOCX） | ✘ 未实现 | 仓库内 0 行相关代码（ASR 只处理音频） |
+| 风格指纹 / 从 PPT 学风格 | ✘ 未实现 | 无指纹抽取、无聚类 |
+| entries 统一条目 + FTS5 + 版本/审计 | ✘ 未实现 | 现在是 n-gram 索引，无条目模型 |
+| 多路融合召回（结构 / 向量 / 风格） | ✘ 未实现 | 只有文本一路 |
+| 技能自建（SKILL.md / 校验 / 挂载） | ✘ 未实现 | 无 `skill_new` / `skill_validate`；只用 DSH 自带 skills |
+| 技能自主进化（遥测 / 灰度 / 回滚） | ✘ 未实现 | 手改 diff 只在文本级自进化模块里做过 |
+| 敏感度/脱敏、审计、条目导出 | ✘ 未实现 | 无 |
+| 个性化缓存统一托管 | ✘ 未实现 | 散在 config 与各模块内存 |
+
+**实施顺序（按“能立刻验证”排）**
+
+1. 文档解析（PPT/PDF/DOCX）——其他一切的前置
+2. 风格指纹与风格包——拿 2–3 份真实 PPT 就能验证
+3. entries 统一条目与多路召回
+4. 技能自建（候选 → 校验 → 确认 → 挂载）
+5. 技能进化（遥测 → 提案 → 灰度 → 回滚）
+6. 治理补齐（敏感度、审计、导出）
+
+---
